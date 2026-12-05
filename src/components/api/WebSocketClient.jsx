@@ -2,13 +2,15 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Braces, Info, Loader2, Plug, RadioTower, Send, Square, Unplug } from 'lucide-react'
 import EmptyState from '../ui/EmptyState'
 import Field from '../ui/Field'
+import SegmentedControl from '../ui/SegmentedControl'
 import StatusBanner from '../ui/StatusBanner'
 import { useToast } from '../ToastProvider'
 import { usePane } from '../../contexts/pane'
 import { useLocalStorage } from '../../hooks/useLocalStorage'
 import { isMacPlatform } from '../../utils/palette'
 import {
-    describeCloseCode, displayUrl, isJsonContainer, isMixedContent, parseSubprotocols, prettyJson, toWebSocketUrl, urlForStorage,
+    MAX_CLOSE_REASON, closeError, describeCloseCode, displayUrl, isJsonContainer, isMixedContent, parseBase64Bytes, parseHexBytes,
+    parseSubprotocols, prettyJson, toWebSocketUrl, urlForStorage, utf8Length,
 } from '../../utils/realtime'
 import EnvironmentPicker from './EnvironmentPicker'
 import MessageLog from './MessageLog'
@@ -16,6 +18,14 @@ import { binaryEntry, systemEntry, textEntry, useMessageLog } from './useMessage
 
 const SEND_SHORTCUT = isMacPlatform ? '⌘ Enter' : 'Ctrl + Enter'
 const JSON_CHECK_LIMIT = 2_000_000
+const FORMATS = [
+    { value: 'text', label: 'Text' },
+    { value: 'hex', label: 'Binary (hex)' },
+    { value: 'base64', label: 'Binary (Base64)' },
+]
+const PLACEHOLDERS = { text: '{"type": "ping"}', hex: 'de ad be ef 00 41', base64: '3q2+7wBB' }
+const readBytes = (format, text) => (format === 'hex' ? parseHexBytes(text) : parseBase64Bytes(text))
+const plural = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? '' : 's'}`
 const STATUS = {
     idle: { label: 'Not connected', badge: '' },
     connecting: { label: 'Connecting…', badge: 'badge-info' },
@@ -28,7 +38,7 @@ const closeLabel = (code) => `${code} ${describeCloseCode(code).name}`
 // One line for the log about how a connection ended
 function closeSummary({ code, reason, opened, byUser }) {
     const why = reason ? `: “${reason}”` : ''
-    if (byUser) return opened ? `Disconnected (${closeLabel(code)})` : 'Connection attempt cancelled'
+    if (byUser) return opened ? `Disconnected (${closeLabel(code)})${why}` : 'Connection attempt cancelled'
     if (!opened) return `Couldn’t connect (${closeLabel(code)})`
     if (code === 1006) return `Connection lost (${closeLabel(code)})`
     return `Closed by the server with ${closeLabel(code)}${why}`
@@ -97,7 +107,8 @@ function ProblemBanner({ problem, envName, onUseSuggestion, onManageEnvs }) {
 }
 
 /**
- * WebSocket client: connect (with optional subprotocols), send text messages,
+ * WebSocket client: connect (with optional subprotocols), send text or binary
+ * messages (written in hex or Base64), close with a chosen code and reason,
  * and log what goes each way. Binary messages arrive as ArrayBuffers and are
  * shown as hex or Base64. Nothing from the connection is stored, except the
  * URL with its secrets removed (urlForStorage).
@@ -109,11 +120,17 @@ export default function WebSocketClient({ hidden, envs, activeEnvId, onSelectEnv
     const urlId = useId()
     const protocolsId = useId()
     const messageId = useId()
+    const closeCodeId = useId()
+    const closeReasonId = useId()
+    const closeProblemId = useId()
 
     const [storedUrl, setStoredUrl] = useLocalStorage('api-ws-url', '')
     const [url, setUrl] = useState(() => (typeof storedUrl === 'string' ? storedUrl : ''))
     const [protocols, setProtocols] = useState('')
+    const [format, setFormat] = useState('text')
     const [message, setMessage] = useState('')
+    const [closeCode, setCloseCode] = useState('1000')
+    const [closeReason, setCloseReason] = useState('')
     const [conn, setConn] = useState({ phase: 'idle' })
     const [problem, setProblem] = useState(null)
     const sessionRef = useRef(null) // { ws, opened, byUser } of the current connection
@@ -190,11 +207,19 @@ export default function WebSocketClient({ hidden, envs, activeEnvId, onSelectEnv
         }
     }
 
+    const codeNumber = Number(closeCode.trim())
+    const closeCodeError = closeCode.trim() === '' ? 'Enter a close code, such as 1000.' : closeError(codeNumber)
+    const closeReasonError = closeError(1000, closeReason)
+
     const disconnect = () => {
         const session = sessionRef.current
         if (!session) return
+        const opened = session.ws.readyState === WebSocket.OPEN
+        // A connection still being made is simply cancelled
+        if (opened && (closeCodeError || closeReasonError)) return
         session.byUser = true
-        session.ws.close(1000)
+        if (opened) session.ws.close(codeNumber, closeReason)
+        else session.ws.close()
         setConn(c => ({ ...c, phase: 'closing' }))
     }
 
@@ -202,6 +227,21 @@ export default function WebSocketClient({ hidden, envs, activeEnvId, onSelectEnv
         const session = sessionRef.current
         if (!session || session.ws.readyState !== WebSocket.OPEN) {
             toast.info('Connect first, then send the message.')
+            return
+        }
+        if (format !== 'text') {
+            const parsed = readBytes(format, message)
+            if (parsed.error) {
+                toast.error(parsed.error)
+                return
+            }
+            try {
+                session.ws.send(parsed.bytes)
+            } catch (error) {
+                toast.error(`The message wasn’t sent: ${error.message}`)
+                return
+            }
+            log.push(binaryEntry('out', parsed.bytes))
             return
         }
         const unresolved = new Set()
@@ -225,8 +265,9 @@ export default function WebSocketClient({ hidden, envs, activeEnvId, onSelectEnv
     }, [url, protocols, resolveVars])
     const preview = useMemo(() => toWebSocketUrl(resolveVars(url.trim())), [url, resolveVars])
     const mixedWarning = Boolean(preview.url) && isMixedContent(window.location.protocol, preview.url)
+    const binary = useMemo(() => (format !== 'text' && message.trim() ? readBytes(format, message) : null), [format, message])
     const jsonError = useMemo(() => {
-        if (!/^\s*[[{]/.test(message) || message.length > JSON_CHECK_LIMIT) return null
+        if (format !== 'text' || !/^\s*[[{]/.test(message) || message.length > JSON_CHECK_LIMIT) return null
         const filled = resolveVars(message)
         try {
             JSON.parse(filled)
@@ -235,8 +276,14 @@ export default function WebSocketClient({ hidden, envs, activeEnvId, onSelectEnv
             // Undefined {{variables}} can't be checked
             return filled.includes('{{') ? null : error.message
         }
-    }, [message, resolveVars])
-    const canFormat = message.length <= JSON_CHECK_LIMIT && isJsonContainer(message)
+    }, [format, message, resolveVars])
+    const canFormat = format === 'text' && message.length <= JSON_CHECK_LIMIT && isJsonContainer(message)
+    const messageHint = format === 'text'
+        ? jsonError ? `Not valid JSON (${jsonError}). It’s sent as written.` : `{{variables}} are filled in when sending. ${SEND_SHORTCUT} sends.`
+        : binary?.bytes
+            ? `${plural(binary.bytes.length, 'byte')}, sent as one binary message. ${SEND_SHORTCUT} sends.`
+            : format === 'hex' ? 'Two hex digits per byte; spaces, colons and 0x prefixes are fine.' : 'Standard or URL-safe Base64; the = padding is optional.'
+    const cannotSend = message === '' || Boolean(binary?.error)
     const status = conn.phase === 'closed'
         ? {
             label: conn.byUser ? (conn.opened ? 'Disconnected' : 'Cancelled') : conn.opened ? 'Closed' : 'Couldn’t connect',
@@ -249,12 +296,12 @@ export default function WebSocketClient({ hidden, envs, activeEnvId, onSelectEnv
     const onComposerKeyDown = (event) => {
         if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
             event.preventDefault()
-            if (message !== '') send()
+            if (!cannotSend) send()
         }
     }
 
     return (
-        <div className="api-rt-panel" hidden={hidden}>
+        <section className="api-rt-panel" aria-label="WebSocket client" hidden={hidden}>
             <form
                 className="card card-compact api-rt-stack"
                 aria-label="WebSocket connection"
@@ -282,7 +329,14 @@ export default function WebSocketClient({ hidden, envs, activeEnvId, onSelectEnv
                     />
                     {/* Separate keys, so a Disconnect click can't turn into a submit */}
                     {conn.phase === 'open' || conn.phase === 'connecting' ? (
-                        <button key="disconnect" type="button" className="btn btn-danger" onClick={disconnect} style={{ flex: compact ? '1 1 100%' : '0 0 auto' }}>
+                        <button
+                            key="disconnect"
+                            type="button"
+                            className="btn btn-danger"
+                            onClick={disconnect}
+                            disabled={isOpen && Boolean(closeCodeError || closeReasonError)}
+                            style={{ flex: compact ? '1 1 100%' : '0 0 auto' }}
+                        >
                             {conn.phase === 'open' ? <><Unplug size={16} aria-hidden="true" /> Disconnect</> : <><Square size={16} aria-hidden="true" /> Cancel</>}
                         </button>
                     ) : conn.phase === 'closing' ? (
@@ -313,6 +367,45 @@ export default function WebSocketClient({ hidden, envs, activeEnvId, onSelectEnv
 
                 {closeInfo && conn.opened && closeInfo.description && conn.code !== 1000 && (
                     <p className="field-hint" style={{ marginTop: 0 }}>{conn.code}: {closeInfo.description}</p>
+                )}
+
+                {isOpen && (
+                    <>
+                        <div className="api-rt-close-fields">
+                            <Field label="Close code">
+                                <input
+                                    id={closeCodeId}
+                                    type="text"
+                                    inputMode="numeric"
+                                    value={closeCode}
+                                    onChange={e => setCloseCode(e.target.value)}
+                                    aria-invalid={Boolean(closeCodeError)}
+                                    aria-describedby={closeProblemId}
+                                    spellCheck={false}
+                                    autoComplete="off"
+                                    className="api-rt-compact-input mono"
+                                />
+                            </Field>
+                            <Field label="Close reason (optional)">
+                                <input
+                                    id={closeReasonId}
+                                    type="text"
+                                    value={closeReason}
+                                    onChange={e => setCloseReason(e.target.value)}
+                                    aria-invalid={Boolean(closeReasonError)}
+                                    aria-describedby={closeProblemId}
+                                    spellCheck={false}
+                                    autoComplete="off"
+                                    className="api-rt-compact-input"
+                                />
+                            </Field>
+                        </div>
+                        {/* One line under both fields, for whichever is wrong */}
+                        <p id={closeProblemId} className={closeCodeError || closeReasonError ? 'field-error' : 'field-hint'} style={{ marginTop: 0 }}>
+                            {closeCodeError || closeReasonError
+                                || `Disconnect sends this code and reason: 1000, or 3000 to 4999 for your own meanings. The reason can be up to ${MAX_CLOSE_REASON} bytes (${utf8Length(closeReason)} now).`}
+                        </p>
+                    </>
                 )}
 
                 <Field
@@ -379,10 +472,12 @@ export default function WebSocketClient({ hidden, envs, activeEnvId, onSelectEnv
 
             <div className="split-pane">
                 <section className="card card-compact api-rt-stack" aria-label="Compose message">
+                    <SegmentedControl ariaLabel="Message format" size="sm" value={format} onChange={setFormat} options={FORMATS} />
                     <Field
                         label="Message"
-                        hint={jsonError ? `Not valid JSON (${jsonError}). It’s sent as written.` : `{{variables}} are filled in when sending. ${SEND_SHORTCUT} sends.`}
-                        labelAction={(
+                        error={binary?.error ?? null}
+                        hint={messageHint}
+                        labelAction={format === 'text' && (
                             <button type="button" className="btn btn-sm btn-ghost" onClick={() => setMessage(prettyJson(message))} disabled={!canFormat} title={canFormat ? 'Indent the JSON message' : 'The message isn’t a JSON object or array'}>
                                 <Braces size={14} aria-hidden="true" /> Format JSON
                             </button>
@@ -393,14 +488,14 @@ export default function WebSocketClient({ hidden, envs, activeEnvId, onSelectEnv
                             value={message}
                             onChange={e => setMessage(e.target.value)}
                             onKeyDown={onComposerKeyDown}
-                            placeholder={'{"type": "ping"}'}
+                            placeholder={PLACEHOLDERS[format]}
                             spellCheck={false}
                             rows={8}
                             style={{ fontSize: '0.85rem' }}
                         />
                     </Field>
                     <div className="api-rt-line">
-                        <button type="button" className="btn btn-primary" onClick={send} disabled={!isOpen || message === ''} title={`Send (${SEND_SHORTCUT})`}>
+                        <button type="button" className="btn btn-primary" onClick={send} disabled={!isOpen || cannotSend} title={`Send (${SEND_SHORTCUT})`}>
                             <Send size={16} aria-hidden="true" /> Send
                         </button>
                         {!isOpen && <span className="field-hint" style={{ marginTop: 0 }}>Connect to send messages.</span>}
@@ -422,6 +517,6 @@ export default function WebSocketClient({ hidden, envs, activeEnvId, onSelectEnv
                     )}
                 />
             </div>
-        </div>
+        </section>
     )
 }

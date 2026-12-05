@@ -1,0 +1,6 @@
+customer_id,name,zip,city,signup,credit
+1,"Lovelace, Ada",02134,London,2024-01-15,1200.50
+2,Alan Turing,90210,Manchester,2024-02-03,
+3,"Grace ""Amazing"" Hopper",10001,New York,2024-02-20,350
+4,Katherine Johnson,23666,Hampton,2024-03-08,99.99
+5,Linus Torvalds,00100,Helsinki,2024-03-21,0

@@ -1,0 +1,29 @@
+# Weekly dependency updates as pull requests. CI runs the audit, lint, unit and
+# browser tests on each one (without a preview deployment); merging one into
+# main deploys it like any other push.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    # Minor and patch updates arrive together in one pull request; major
+    # updates come one by one, since they can need code changes.
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: chore(deps)
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      github-actions:
+        patterns: ['*']
+    commit-message:
+      prefix: chore(ci)

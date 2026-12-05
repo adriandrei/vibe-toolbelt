@@ -1,14 +1,15 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { motion as Motion } from 'framer-motion'
-import { ArrowRight, History, Search, ShieldCheck, Sparkles, Star, WifiOff, Zap } from 'lucide-react'
+import { ArrowRight, History, Search, ShieldCheck, Sparkles, Star, WifiOff, X, Zap } from 'lucide-react'
 import SEO from '../components/SEO'
 import PageHeader from '../components/ui/PageHeader'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useFavorites } from '../hooks/useFavorites'
 import { useRecents } from '../hooks/useRecents'
+import { useWhatsNew } from '../hooks/useWhatsNew'
 import { BRAND } from '../config/brand'
-import { SETTINGS_TOOL, TOOL_CATEGORIES, TOOL_COUNT, getTool } from '../config/tools'
+import { SETTINGS_TOOL, TOOL_CATEGORIES, TOOL_COUNT, getTool, isNewTool } from '../config/tools'
 import { MODELS } from '../services/ai/webllmService'
 import { isMacPlatform, openCommandPalette } from '../utils/palette'
 
@@ -134,11 +135,42 @@ function ToolCard({ tool }) {
         <Link to={tool.path} className="home-tool-card">
             <span className="home-tool-icon" aria-hidden="true"><Icon size={20} /></span>
             <span className="home-tool-text">
-                <span className="home-tool-name">{tool.label}</span>
+                <span className="home-tool-name">
+                    {tool.label}
+                    {isNewTool(tool) && <span className="badge badge-primary badge-new">New</span>}
+                </span>
                 <span className="home-tool-desc">{tool.description}</span>
             </span>
             <ArrowRight className="home-tool-arrow" size={16} aria-hidden="true" />
         </Link>
+    )
+}
+
+// For people who used the app before the newest changelog entry
+function WhatsNewNotice() {
+    const { unseen, markSeen } = useWhatsNew()
+    if (!unseen.length) return null
+    const tools = unseen.flatMap(entry => entry.items.map(item => getTool(item.tool)).filter(tool => tool && isNewTool(tool)))
+    return (
+        <section className="whats-new-notice" aria-labelledby="home-whats-new">
+            <Sparkles size={20} aria-hidden="true" className="whats-new-notice-icon" />
+            <div className="whats-new-notice-text">
+                <h2 id="home-whats-new" className="whats-new-notice-title">New since your last visit: {unseen.map(entry => entry.title).join('; ')}</h2>
+                {tools.length > 0 && (
+                    <p className="whats-new-notice-tools">
+                        {tools.map((tool, i) => (
+                            <span key={tool.path}>{i > 0 && ', '}<Link to={tool.path}>{tool.label}</Link></span>
+                        ))}
+                    </p>
+                )}
+            </div>
+            <div className="whats-new-notice-actions">
+                <Link to="/whats-new" className="btn btn-secondary btn-sm">See what’s new</Link>
+                <button type="button" className="icon-btn icon-btn-sm" onClick={markSeen} aria-label="Dismiss what’s new">
+                    <X size={16} aria-hidden="true" />
+                </button>
+            </div>
+        </section>
     )
 }
 
@@ -220,6 +252,8 @@ export default function Home() {
             </PageHeader>
             <SEO />
             <style>{HOME_CSS}</style>
+
+            <WhatsNewNotice />
 
             {favoriteTools.length > 0 && (
                 <section aria-labelledby="home-favorites">

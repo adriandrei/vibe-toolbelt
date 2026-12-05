@@ -35,24 +35,27 @@ const STORED = [
     { what: 'Theme and accent colour', where: 'Local storage', keys: ['pt-theme', 'pt-hue'] },
     { what: 'Favorite tools', where: 'Local storage', keys: ['vibe-tools-favorites'] },
     { what: 'Recently used tools (the last 8 you opened)', where: 'Local storage', keys: ['vibe-tools-recents'] },
+    { what: 'The newest “What’s new” entry you’ve seen, so Home only mentions newer changes', where: 'Local storage', keys: ['pt-whats-new-seen'] },
     { what: 'Sidebar groups you collapsed', where: 'Local storage', keys: ['pt-sidebar-collapsed'] },
     { what: 'The tool pinned in split view', where: 'Local storage', keys: ['pt-pinned-tool'] },
     { what: 'Your AI model choice', where: 'Local storage', keys: ['ai_model'] },
     { what: 'Tool preferences (Formatters options, the API Tester’s protocol, the code language chosen in the API Tester and cURL Converter)', where: 'Local storage', keys: ['vt-formatters-prefs', 'api-protocol', 'api-code-target', 'curl-target'] },
     {
-        what: <>API Tester history, collections and environments. <strong style={S.strong}>Saved requests and environments can contain tokens, passwords or API keys you entered.</strong> History leaves them out unless you turn on “Keep secrets in history”. The last WebSocket and event stream URLs are kept without passwords or the values of secret-looking query parameters; messages, events and their headers are never stored.</>,
+        what: <>API Tester history, collections and environments. <strong style={S.strong}>Saved requests and environments can contain tokens, passwords or API keys you entered.</strong> History leaves them out unless you turn on “Keep secrets in history”. The last WebSocket, stream and GraphQL URLs are kept without passwords or the values of secret-looking query parameters; messages, events, request bodies, GraphQL queries, variables, results and headers are never stored.</>,
         where: 'Local storage',
-        keys: ['api-history', 'api-history-secrets', 'api-collections', 'api-envs', 'api-active-env', 'api-ws-url', 'api-sse-url'],
+        keys: ['api-history', 'api-history-secrets', 'api-collections', 'api-envs', 'api-active-env', 'api-ws-url', 'api-sse-url', 'api-graphql-url'],
     },
     { what: 'Password Generator options (never the passwords) and the JWT Builder’s algorithm (never keys, secrets or claims)', where: 'Local storage', keys: ['pwgen-options', 'jwt-builder-alg'] },
     { what: 'Your Time Zones list and 12- or 24-hour clock', where: 'Local storage', keys: ['tz-zones', 'tz-hour-cycle'] },
     { what: 'Recipes: the recipe you’re editing and the recipes you saved (steps and options only, never the input)', where: 'Local storage', keys: ['recipes-current', 'recipes-saved'] },
+    { what: 'SSH Key Inspector: the open mode and the generator’s key type, curve and size (never keys, comments or passphrases)', where: 'Local storage', keys: ['ssh-keys-tab', 'ssh-keys-generate'] },
+    { what: 'SQL Playground: the last query you typed (never the files or tables you load: they stay in the tab’s memory)', where: 'Local storage', keys: ['sql-query'] },
     { what: 'Text passed between tools with the pipeline (cleared when you close the tab)', where: 'Session storage', keys: ['pt-pipeline'] },
     { what: 'A one-time flag used to reload once after an app update', where: 'Session storage', keys: ['pt-chunk-reload'] },
     { what: 'A one-time message shown after restoring a backup or clearing your data', where: 'Session storage', keys: ['pt-data-notice'] },
     { what: `Downloaded AI model files (${MODELS.map(m => `${m.label.replace(/\s*\(.*\)\s*$/, '')}: ${m.size}`).join(', ')})`, where: 'Cache Storage', keys: ['webllm/model', 'webllm/config', 'webllm/wasm'] },
     { what: 'Files or text shared to the installed app from another app, until the app opens them (then deleted)', where: 'Cache Storage', keys: ['share-target'] },
-    { what: 'The app itself, for offline use (scripts, styles, fonts, and the video engine once used)', where: 'Service worker caches', keys: [] },
+    { what: 'The app itself, for offline use (scripts, styles, fonts, and the video and SQLite engines once used)', where: 'Service worker caches', keys: [] },
 ]
 
 export default function Privacy() {
@@ -90,7 +93,7 @@ export default function Privacy() {
                             <strong style={S.strong}>The AI assistant, if you load a model.</strong> Choosing a model in <Link to={SETTINGS_TOOL.path} style={S.link}>Settings</Link> downloads its files once from <Key>huggingface.co</Key> and <Key>raw.githubusercontent.com</Key>. Those services see your IP address and which files were requested. Your prompts and the answers are processed on your device and never leave it.
                         </li>
                         <li>
-                            <strong style={S.strong}>The <ToolLink title="API Tester" />.</strong> It sends requests, and opens WebSocket and event stream connections, to the URLs you enter, with the headers and body you set. That’s its purpose: the servers you call receive whatever you send them.
+                            <strong style={S.strong}>The <ToolLink title="API Tester" />.</strong> It sends HTTP and GraphQL requests, and opens WebSocket and streaming connections, to the URLs you enter, with the headers, bodies and messages you set. That’s its purpose: the servers you call receive whatever you send them.
                         </li>
                         <li>
                             <strong style={S.strong}>The Markdown preview.</strong> Images referenced by URL in your document are loaded from the servers that host them.

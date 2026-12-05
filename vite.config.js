@@ -15,6 +15,7 @@ const SWA_CONFIG = JSON.parse(fs.readFileSync(new URL('./public/staticwebapp.con
 const EXTRA_PAGES = [
   { path: '/privacy', title: 'Privacy Policy', description: `What ${BRAND.name} keeps on your device, and what it sends over the network.` },
   { path: '/terms', title: 'Terms of Use', description: `The ground rules for using ${BRAND.name}. Plain language, no surprises.` },
+  { path: '/whats-new', title: 'What’s new', description: `New tools and improvements in ${BRAND.name}, newest first.` },
 ]
 
 const escapeHtml = (text) => String(text)
@@ -119,13 +120,16 @@ const FILE_HANDLER_TYPES = {
   'text/markdown': ['.md', '.markdown'],
   'application/x-x509-ca-cert': ['.pem', '.crt', '.cer', '.der'],
   'application/pkcs10': ['.csr'],
+  'application/vnd.sqlite3': ['.sqlite', '.sqlite3', '.db'],
+  'application/x-ndjson': ['.jsonl', '.ndjson'],
 }
 
 // What other apps may share with the installed app (manifest share_target).
 const SHARE_TARGET_TYPES = [
   'image/*', 'video/*', 'audio/*', 'text/*', 'application/pdf', 'application/json', 'application/xml',
-  'application/x-x509-ca-cert', 'application/pkcs10',
+  'application/x-x509-ca-cert', 'application/pkcs10', 'application/vnd.sqlite3',
   '.har', '.pem', '.crt', '.cer', '.der', '.csr', '.yaml', '.yml', '.toml', '.md',
+  '.sqlite', '.sqlite3', '.db', '.jsonl', '.ndjson', '.pub',
 ]
 
 // Matches modules inside the given node_modules packages.
@@ -154,10 +158,14 @@ export default defineConfig({
       strategies: 'injectManifest',
       srcDir: 'src',
       filename: 'sw.js',
-      registerType: 'autoUpdate',
+      // An update waits for the user (src/components/UpdatePrompt.jsx registers
+      // the worker and offers "Reload"), so a tab never changes under them.
+      registerType: 'prompt',
       includeAssets: ['favicon.svg', 'favicon-32x32.png', 'apple-touch-icon.png'],
       injectManifest: {
-        globPatterns: ['**/*.{js,css,html}'],
+        // The Latin subsets of the two fonts (88 KB) too, so the app looks right
+        // offline even before a second visit; other scripts load on demand.
+        globPatterns: ['**/*.{js,css,html}', '**/*-latin-wght-normal-*.woff2'],
         // The ffmpeg core (32 MB) and the LLM worker are fetched on demand and
         // cached at runtime instead of being precached on every install.
         // Large, tool-specific chunks (Faker, Monaco, the HEIC decoder, PDF
@@ -233,6 +241,8 @@ export default defineConfig({
       'bcryptjs', 'zxcvbn', 'pdf-lib', 'jszip',
       ...PRETTIER_MODULES.map((name) => (name === 'standalone' ? 'prettier/standalone' : `prettier/plugins/${name}`)),
       '@cfworker/json-schema', '@wordlist/english-eff/long',
+      // Only imported by the SQL Playground's worker
+      'sql.js',
     ],
   },
   // No cross-origin isolation headers: the single-threaded ffmpeg core doesn't need
@@ -263,6 +273,13 @@ export default defineConfig({
             { name: 'vendor-icons', test: vendor('lucide-react') },
             { name: 'vendor-faker', test: vendor('@faker-js[\\\\/]faker') },
             { name: 'vendor-sql', test: vendor('sql-formatter') },
+            // Vite's preload helper (used by every lazy import) in its own tiny
+            // chunk, captured first: a group also takes its modules' dependencies,
+            // and inside vendor-monaco it made every page load Monaco at startup.
+            { name: 'preload-helper', test: /preload-helper/, priority: 100 },
+            // DOMPurify is shared by Monaco and jsPDF: its own chunk, so jsPDF
+            // doesn't pull in Monaco to get it
+            { name: 'vendor-dompurify', test: vendor('dompurify'), priority: 100 },
             // Monaco's core (~4 MB), shared by the pages with code editors. Its
             // per-language tokenizers stay out of it: they load lazily, per language.
             { name: 'vendor-monaco', test: /[\\/]node_modules[\\/]monaco-editor[\\/](?!esm[\\/]vs[\\/]languages[\\/]definitions[\\/])/ },

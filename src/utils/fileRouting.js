@@ -19,12 +19,15 @@ const EXTENSIONS = {
     video: ['mp4', 'm4v', 'mov', 'mkv', 'webm', 'avi', 'ogv', '3gp', 'flv', 'wmv', 'mts', 'm2ts'],
     audio: ['mp3', 'wav', 'm4a', 'aac', 'ogg', 'oga', 'opus', 'flac'],
     har: ['har'],
-    cert: ['pem', 'crt', 'cer', 'der', 'csr', 'key', 'pub', 'p7b', 'p7c', 'spc'],
+    cert: ['pem', 'crt', 'cer', 'der', 'csr', 'key', 'p7b', 'p7c', 'spc'],
+    ssh: ['pub'],
     json: ['json', 'jsonc', 'geojson', 'webmanifest'],
     yaml: ['yaml', 'yml'],
     toml: ['toml'],
     xml: ['xml', 'xsd', 'xsl', 'xslt', 'rss', 'atom', 'plist', 'csproj', 'resx'],
     csv: ['csv', 'tsv'],
+    sqlite: ['sqlite', 'sqlite3', 'db', 'db3', 's3db', 'sl3'],
+    jsonl: ['jsonl', 'ndjson'],
     markdown: ['md', 'markdown', 'mdx'],
     sql: ['sql'],
     html: ['html', 'htm', 'xhtml'],
@@ -39,6 +42,9 @@ const EXTENSIONS = {
 
 const BY_EXTENSION = new Map(Object.entries(EXTENSIONS).flatMap(([kind, list]) => list.map(ext => [ext, kind])))
 
+// SSH files are known by name: they usually have no extension (.pub aside)
+const SSH_FILE_NAMES = /^(?:id_(?:rsa|dsa|ecdsa|ed25519)(?:_sk)?|identity|authorized_keys2?|known_hosts(?:\.old)?|ssh_known_hosts2?|ssh_host_(?:rsa|dsa|ecdsa|ed25519)_key)$/i
+
 const BY_MIME = [
     [/^image\/svg\+xml$/, 'svg'],
     [/^image\//, 'image'],
@@ -50,6 +56,8 @@ const BY_MIME = [
     [/^application\/toml$/, 'toml'],
     [/^(?:application|text)\/(?:[\w.+-]+\+)?xml$/, 'xml'],
     [/^text\/(?:csv|tab-separated-values)$/, 'csv'],
+    [/^application\/(?:vnd\.sqlite3|x-sqlite3)$/, 'sqlite'],
+    [/^application\/(?:x-ndjson|jsonl|x-jsonlines)$/, 'jsonl'],
     [/^text\/markdown$/, 'markdown'],
     [/^(?:application|text)\/sql$/, 'sql'],
     [/^text\/html$/, 'html'],
@@ -67,11 +75,14 @@ const ROUTES = {
     audio: [['/hash', 'file'], ['/hex', 'file']],
     har: [['/har', 'file'], ['/formatters', 'text', 'json']],
     cert: [['/certificate', 'file'], ['/hex', 'file']],
-    json: [['/formatters', 'text', 'json'], ['/converter', 'text', 'json'], ['/json-schema', 'text'], ['/type-converter', 'text'], ['/csv-json', 'file'], ['/recipes', 'text']],
+    ssh: [['/ssh-keys', 'file'], ['/certificate', 'file']],
+    json: [['/formatters', 'text', 'json'], ['/converter', 'text', 'json'], ['/json-schema', 'text'], ['/type-converter', 'text'], ['/csv-json', 'file'], ['/sql', 'file'], ['/recipes', 'text']],
     yaml: [['/converter', 'text', 'yaml'], ['/formatters', 'text', 'yaml']],
     toml: [['/converter', 'text', 'toml']],
     xml: [['/formatters', 'text', 'xml'], ['/converter', 'text', 'xml']],
-    csv: [['/csv-json', 'file'], ['/privacy-scanner', 'file']],
+    csv: [['/csv-json', 'file'], ['/sql', 'file'], ['/privacy-scanner', 'file']],
+    sqlite: [['/sql', 'file'], ['/hex', 'file'], ['/hash', 'file']],
+    jsonl: [['/sql', 'file'], ['/inspect', 'text'], ['/recipes', 'text']],
     markdown: [['/markdown', 'text'], ['/formatters', 'text', 'markdown'], ['/privacy-scanner', 'file']],
     sql: [['/formatters', 'text', 'sql']],
     html: [['/formatters', 'text', 'html']],
@@ -89,8 +100,10 @@ const ROUTES = {
 export const KIND_NOUNS = {
     image: ['image', 'images'], svg: ['SVG file', 'SVG files'], pdf: ['PDF', 'PDFs'], video: ['video', 'videos'],
     audio: ['audio file', 'audio files'], har: ['HAR file', 'HAR files'], cert: ['certificate or key', 'certificates or keys'],
+    ssh: ['SSH key file', 'SSH key files'],
     json: ['JSON file', 'JSON files'], yaml: ['YAML file', 'YAML files'], toml: ['TOML file', 'TOML files'],
     xml: ['XML file', 'XML files'], csv: ['CSV file', 'CSV files'], markdown: ['Markdown file', 'Markdown files'],
+    sqlite: ['SQLite database', 'SQLite databases'], jsonl: ['JSON Lines file', 'JSON Lines files'],
     sql: ['SQL file', 'SQL files'], html: ['HTML file', 'HTML files'], css: ['CSS file', 'CSS files'],
     scss: ['SCSS file', 'SCSS files'], less: ['Less file', 'Less files'], javascript: ['JavaScript file', 'JavaScript files'],
     typescript: ['TypeScript file', 'TypeScript files'], graphql: ['GraphQL file', 'GraphQL files'],
@@ -107,6 +120,7 @@ export function extensionOf(name) {
  * or null when only its content can tell (see sniffKind).
  */
 export function fileKind({ name, type }) {
+    if (SSH_FILE_NAMES.test(String(name || '').split(/[\\/]/).pop())) return 'ssh'
     const mime = String(type || '').toLowerCase().split(';')[0].trim()
     const ext = extensionOf(name)
     // .ts is TypeScript, unless the browser says it's an MPEG transport stream
@@ -119,6 +133,8 @@ export function fileKind({ name, type }) {
 /** Text vs binary for files whose name and type say nothing (first bytes). */
 export function sniffKind(bytes) {
     if (!bytes.length) return 'text'
+    // SQLite databases start with "SQLite format 3" and a NUL byte, whatever the file is called
+    if (bytes.length >= 16 && [...'SQLite format 3\0'].every((c, i) => bytes[i] === c.charCodeAt(0))) return 'sqlite'
     if (bytes.includes(0)) return 'binary'
     try {
         new TextDecoder('utf-8', { fatal: true }).decode(bytes.length > 4 ? bytes.subarray(0, bytes.length - 4) : bytes)

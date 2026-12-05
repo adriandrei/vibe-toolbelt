@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { SAMPLE_JWT } from './helpers.js';
 
@@ -87,6 +88,19 @@ test.describe('Smart Drop', () => {
         await expect(page).toHaveURL(/\/hex$/);
         await expect(page.locator('main')).toContainText('blob.bin');
         await expect(page.locator('main')).toContainText(/de\s*ad\s*be\s*ef/i);
+    });
+
+    test('SSH key files go to the SSH Key Inspector, recognised by name', async ({ page }) => {
+        const pub = readFileSync(new URL('./fixtures/ssh/test-key-ed25519.pub', import.meta.url), 'utf8');
+        await page.goto('/');
+        await dropFiles(page, 'main', [{ name: 'id_ed25519.pub', type: '', text: pub }]);
+        const dialog = chooser(page);
+        await expect(dialog.getByRole('heading')).toHaveText('Open “id_ed25519.pub” in…');
+        await expect(dialog.getByRole('listitem').first()).toContainText('SSH Key Inspector');
+        await dialog.getByRole('listitem').first().getByRole('button').click();
+        await expect(page).toHaveURL(/\/ssh-keys$/);
+        // As `ssh-keygen -lf test-key-ed25519.pub` prints it
+        await expect(page.locator('main')).toContainText('SHA256:vuBxfQZn4L/eTpexxqMUCWoQzBtd3gJ32JRf4GkXptA');
     });
 
     test('drops on a page’s own drop zone are left to the page', async ({ page }) => {

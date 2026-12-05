@@ -58,6 +58,7 @@ function MessageDetail({ id, entry }) {
             </div>
             {/* No inner scrolling (the log scrolls), except sideways for the hex dump,
                 which is focusable so that it can be scrolled with the keyboard */}
+            {entry.kind === 'line' && entry.error && <p className="field-error" style={{ marginTop: 0 }}>Not valid JSON: {entry.error}</p>}
             {text === '' ? (
                 <p className="api-rt-none">{entry.kind === 'event' ? 'No data.' : 'Empty message.'}</p>
             ) : view === 'hex' ? (
@@ -103,6 +104,8 @@ const LogRow = memo(function LogRow({ entry, expanded, copied, noun, onToggle, o
                     <span className="api-rt-time mono">{time}</span>
                     {entry.kind === 'event' && <span className={`badge mono ${entry.type === 'message' ? '' : 'api-rt-named-type'}`}>{entry.type}</span>}
                     {entry.kind === 'event' && entry.lastEventId !== '' && <span className="api-rt-meta mono">id {entry.lastEventId}</span>}
+                    {entry.kind === 'line' && <span className="api-rt-meta mono">line {entry.line}</span>}
+                    {entry.kind === 'line' && entry.error && <span className="badge badge-danger">Not JSON</span>}
                     {entry.json && <span className="badge badge-info">JSON</span>}
                     {entry.kind === 'binary' && <span className="badge badge-warning">Binary</span>}
                     {entry.kind !== 'comment' && <span className="api-rt-meta">{formatBytes(entry.size)}</span>}
@@ -141,6 +144,7 @@ export default function MessageLog({
     hiddenKinds,
     toolbar,
     empty,
+    plain = false, // inside another card: no card of its own
 }) {
     const filterId = useId()
     const [query, setQuery] = useState('')
@@ -199,7 +203,7 @@ export default function MessageLog({
     }
 
     return (
-        <section className="card card-compact api-rt-log-card" aria-label={title}>
+        <section className={`${plain ? '' : 'card card-compact '}api-rt-log-card`} aria-label={title}>
             <div className="api-rt-log-head">
                 <h2 className="section-title">
                     {title}

@@ -1,9 +1,10 @@
 import { Buffer } from 'node:buffer'
 import { describe, expect, it } from 'vitest'
 import {
-    decodeUtf8, describeCloseCode, displayUrl, formatClock, formatDelay, hexDump, isJsonContainer, isLocalHost,
-    isMixedContent, parseSubprotocols, preflightHeaders, prettyJson, previewText, toBase64, toHex, toHttpUrl,
-    toWebSocketUrl, urlForStorage, utf8Length,
+    buildHeaders, closeError, decodeUtf8, describeCloseCode, displayUrl, formatClock, formatDelay, getAtPath, headerNotes, hexDump, isJsonContainer,
+    isLocalHost, isMixedContent, joinJsonStrings, parseBase64Bytes, parseHexBytes, parseJsonPath, parseSubprotocols,
+    preflightHeaders, prettyJson, previewText, stringAtPath, toBase64, toHex, toHttpUrl, toWebSocketUrl, urlForStorage,
+    utf8Length,
 } from './realtime'
 
 describe('isLocalHost', () => {
@@ -238,5 +239,144 @@ describe('preflightHeaders', () => {
             { key: 'authorization', value: 'again' },
             { key: ' ', value: 'empty name' },
         ])).toEqual(['Authorization', 'Last-Event-ID', 'content-type'])
+    })
+})
+
+describe('closeError', () => {
+    it('accepts 1000 and 3000–4999 with a short reason', () => {
+        expect(closeError(1000)).toBeNull()
+        expect(closeError(3000, 'bye')).toBeNull()
+        expect(closeError(4999, 'x'.repeat(123))).toBeNull()
+    })
+
+    it.each([999, 1001, 1006, 2999, 5000, 4000.5, Number.NaN])('refuses code %s', (code) => {
+        expect(closeError(code)).toContain('1000 (normal closure) or a code from 3000 to 4999')
+    })
+
+    it('counts the reason in UTF-8 bytes', () => {
+        expect(closeError(1000, 'é'.repeat(61))).toBeNull() // 122 bytes
+        expect(closeError(1000, 'é'.repeat(62))).toBe('The reason can be at most 123 bytes of UTF-8; this one is 124.')
+    })
+})
+
+describe('parseHexBytes', () => {
+    const hex = (text) => Array.from(parseHexBytes(text).bytes ?? [])
+
+    it('reads hex with or without separators and 0x prefixes', () => {
+        expect(hex('de ad be ef 00 41')).toEqual([0xde, 0xad, 0xbe, 0xef, 0x00, 0x41])
+        expect(hex('DEADBEEF')).toEqual([0xde, 0xad, 0xbe, 0xef])
+        expect(hex('0xde, 0xAD\n0xbe:ef')).toEqual([0xde, 0xad, 0xbe, 0xef])
+        expect(hex('de-ad_be;ef')).toEqual([0xde, 0xad, 0xbe, 0xef])
+    })
+
+    it('explains what is wrong', () => {
+        expect(parseHexBytes('  ').error).toBe('Enter the bytes in hex, such as de ad be ef.')
+        expect(parseHexBytes('de ad zz').error).toContain('“z” isn’t a hex digit')
+        expect(parseHexBytes('abc').error).toBe('Hex needs two digits per byte, and this has 3 digits.')
+        expect(parseHexBytes('0x').error).toBe('Enter the bytes in hex, such as de ad be ef.')
+    })
+})
+
+describe('parseBase64Bytes', () => {
+    const b64 = (text) => Array.from(parseBase64Bytes(text).bytes ?? [])
+
+    it('reads Base64 and base64url, with or without padding and whitespace', () => {
+        const bytes = [0xde, 0xad, 0xbe, 0xef, 0x00, 0x41]
+        expect(b64('3q2+7wBB')).toEqual(bytes)
+        expect(b64('3q2-7wBB')).toEqual(bytes)
+        expect(b64(' 3q2+\n7wBB ')).toEqual(bytes)
+        expect(b64('3q2+7w==')).toEqual([0xde, 0xad, 0xbe, 0xef])
+        expect(b64('3q2+7w')).toEqual([0xde, 0xad, 0xbe, 0xef])
+        expect(b64(Buffer.from('héllo').toString('base64'))).toEqual([...Buffer.from('héllo')])
+    })
+
+    it('explains what is wrong', () => {
+        expect(parseBase64Bytes('').error).toBe('Enter the bytes in Base64, such as 3q2+7w==.')
+        expect(parseBase64Bytes('3q2*').error).toContain('“*” isn’t a Base64 character')
+        expect(parseBase64Bytes('3q=2').error).toBe('The = padding can only come at the end.')
+        expect(parseBase64Bytes('3q2+7').error).toBe('This isn’t complete Base64: a character is missing or one too many.')
+        expect(parseBase64Bytes('3q2+7w=').error).toBe('The = padding doesn’t fit the length. Remove it, or check for a missing character.')
+        expect(parseBase64Bytes('3q===').error).toBe('The = padding doesn’t fit the length. Remove it, or check for a missing character.')
+        expect(parseBase64Bytes('3q2+7w===').error).toBe('The = padding doesn’t fit the length. Remove it, or check for a missing character.')
+    })
+})
+
+describe('JSON paths', () => {
+    it('parseJsonPath reads dotted, bracketed and $-prefixed paths', () => {
+        expect(parseJsonPath('choices.0.delta.content')).toEqual({ keys: ['choices', '0', 'delta', 'content'] })
+        expect(parseJsonPath('choices[0].delta.content')).toEqual({ keys: ['choices', '0', 'delta', 'content'] })
+        expect(parseJsonPath('$.message.content')).toEqual({ keys: ['message', 'content'] })
+        expect(parseJsonPath('$[1]')).toEqual({ keys: ['1'] })
+        expect(parseJsonPath('["a.b"][\'c d\'].e')).toEqual({ keys: ['a.b', 'c d', 'e'] })
+        expect(parseJsonPath('')).toEqual({ keys: [] })
+        expect(parseJsonPath('$')).toEqual({ keys: [] })
+    })
+
+    it('parseJsonPath explains malformed paths', () => {
+        expect(parseJsonPath('a..b').error).toBe('A key is missing between two dots.')
+        expect(parseJsonPath('a.').error).toBe('The path can’t end with a dot.')
+        expect(parseJsonPath('a[x]').error).toContain('Inside [ ]')
+        expect(parseJsonPath('a[0]b').error).toBe('Separate keys with dots, such as choices.0.delta.content.')
+    })
+
+    it('getAtPath walks objects and arrays, and never reaches inherited properties', () => {
+        const value = { choices: [{ delta: { content: 'Hi' } }], n: null }
+        expect(getAtPath(value, ['choices', '0', 'delta', 'content'])).toBe('Hi')
+        expect(getAtPath(value, ['choices', 'x'])).toBeUndefined()
+        expect(getAtPath(value, ['choices', '5', 'delta'])).toBeUndefined()
+        expect(getAtPath(value, ['n', 'x'])).toBeUndefined()
+        expect(getAtPath(value, ['constructor'])).toBeUndefined()
+        expect(getAtPath(value, [])).toBe(value)
+    })
+
+    it('stringAtPath only returns strings from JSON texts', () => {
+        expect(stringAtPath('{"a":{"b":"x"}}', ['a', 'b'])).toBe('x')
+        expect(stringAtPath('{"a":{"b":1}}', ['a', 'b'])).toBeUndefined()
+        expect(stringAtPath('[DONE]', ['a'])).toBeUndefined()
+        expect(stringAtPath('"plain"', [])).toBe('plain')
+    })
+
+    it('joinJsonStrings joins an OpenAI-style stream into one answer', () => {
+        const events = [
+            '{"choices":[{"delta":{"role":"assistant","content":""}}]}',
+            '{"choices":[{"delta":{"content":"Hello"}}]}',
+            '{"choices":[{"delta":{"content":", world"}}]}',
+            '{"choices":[{"delta":{},"finish_reason":"stop"}]}',
+            '[DONE]',
+        ]
+        expect(joinJsonStrings(events, parseJsonPath('choices.0.delta.content').keys)).toEqual({ text: 'Hello, world', matched: 3 })
+    })
+})
+
+describe('buildHeaders', () => {
+    const vars = { token: 'secret' }
+    // Like the API Tester's {{variable}} substitution
+    const resolve = (text, unresolved) => String(text).replace(/\{\{\s*([\w.-]+)\s*\}\}/g, (match, name) => {
+        if (Object.hasOwn(vars, name)) return vars[name]
+        unresolved?.add(name)
+        return match
+    })
+
+    it('fills in variables, skips empty names, and lists what browsers drop', () => {
+        const result = buildHeaders([
+            { key: 'Authorization', value: 'Bearer {{token}}' },
+            { key: '  ', value: 'ignored' },
+            { key: 'X-Trace', value: '{{trace}}' },
+            { key: 'Cookie', value: 'a=b' },
+        ], resolve)
+        expect(result.headers.get('authorization')).toBe('Bearer secret')
+        expect(result.headers.get('x-trace')).toBe('{{trace}}')
+        expect(result.list.map(h => h.key)).toEqual(['Authorization', 'X-Trace', 'Cookie'])
+        expect(result.unresolved).toEqual(['trace'])
+        expect(result.dropped).toEqual(['Cookie'])
+        expect(headerNotes(result)).toEqual([
+            'The browser doesn’t let pages send Cookie, so it was left out.',
+            'Sent with undefined variables left as written: {{trace}}.',
+        ])
+    })
+
+    it('explains a header the Headers API refuses', () => {
+        expect(buildHeaders([{ key: 'Bad Name', value: 'x' }], resolve).error).toContain('The header “Bad Name” can’t be sent.')
+        expect(buildHeaders([{ key: 'X-Emoji', value: '😀' }], resolve).error).toContain('The header “X-Emoji” can’t be sent.')
     })
 })

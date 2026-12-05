@@ -1,0 +1,12 @@
+256 SHA256:UjDKsPOqXtMZs9G0SsFdj8R3hW/F9jLFHoUg5X+1XSw test-ca-ed25519 (ED25519)
++--[ED25519 256]--+
+|  .   o .o..o.o=o|
+|   +...oo.o+ o.o*|
+|  o oo o....o E+B|
+|   o  +..    .o+B|
+|    .=.oS     o+o|
+|   .o B.       . |
+|  .o =           |
+| .. .            |
+|o.               |
++----[SHA256]-----+

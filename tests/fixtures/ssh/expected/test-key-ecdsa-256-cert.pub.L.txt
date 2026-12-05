@@ -1,0 +1,12 @@
+test-key-ecdsa-256-cert.pub:
+        Type: ecdsa-sha2-nistp256-cert-v01@openssh.com host certificate
+        Public key: ECDSA-CERT SHA256:e7n3m4NmnArn3s86PssQDol+IXiFqY/QlGluyNP+FM0
+        Signing CA: RSA SHA256:5N9dktU80BYDoo1CP5fIyc4LbcTlpWPqcurx5FwsiS0 (using rsa-sha2-512)
+        Key ID: "host.example.test"
+        Serial: 7
+        Valid: forever
+        Principals: 
+                host.example.test
+                192.0.2.10
+        Critical Options: (none)
+        Extensions: (none)

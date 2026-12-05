@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 're
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion as Motion } from 'framer-motion'
 import { ArrowRight, CornerDownLeft, ScanSearch, Search, Sparkles } from 'lucide-react'
-import { ALL_TOOLS, getTool, searchTools } from '../config/tools'
+import { ALL_TOOLS, getTool, isNewTool, searchTools } from '../config/tools'
 import { detectFormats } from '../utils/detect'
 import { openInTool } from '../utils/smartNav'
 import { useRecents } from '../hooks/useRecents'
@@ -221,7 +221,7 @@ function PaletteDialog({ onClose }) {
                                         {sub}
                                     </div>
                                 </div>
-                                {item.kind === 'tool' && <span style={{ fontSize: '0.7rem', color: item.recent ? 'var(--primary-text)' : 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>{item.recent ? 'Recent' : item.tool.category}</span>}
+                                {item.kind === 'tool' && <span style={{ fontSize: '0.7rem', color: item.recent || isNewTool(item.tool) ? 'var(--primary-text)' : 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>{item.recent ? 'Recent' : isNewTool(item.tool) ? 'New' : item.tool.category}</span>}
                                 {active && (item.kind === 'smart' ? <ArrowRight size={16} aria-hidden="true" /> : <CornerDownLeft size={16} aria-hidden="true" style={{ color: 'var(--text-dim)' }} />)}
                             </div>
                         )

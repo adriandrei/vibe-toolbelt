@@ -1,6 +1,7 @@
-// Helpers for the API Tester's WebSocket and server-sent events clients:
-// checking URLs and subprotocols, naming close codes, and formatting messages
-// (sizes, previews, hex, Base64, JSON) for the message log.
+// Helpers for the API Tester's WebSocket and stream clients: checking URLs,
+// subprotocols and close codes, reading binary input (hex, Base64), formatting
+// messages for the message log (sizes, previews, hex, Base64, JSON), and
+// joining text found at a JSON path in streamed events.
 
 import { isForbiddenHeader } from './codeGenerator'
 import { redactUrl } from './redact'
@@ -163,6 +164,155 @@ export function describeCloseCode(code) {
     return { name: 'Unknown code', description: '' }
 }
 
+export const MAX_CLOSE_REASON = 123 // bytes of UTF-8 in a close frame's reason
+
+/**
+ * Why a page can't close with this code and reason, or null if it can: the
+ * code must be 1000 or 3000–4999, and the reason at most 123 bytes of UTF-8
+ * (WebSocket.close() throws otherwise).
+ */
+export function closeError(code, reason = '') {
+    if (!Number.isInteger(code) || !(code === 1000 || (code >= 3000 && code <= 4999))) {
+        return 'Pages can close with 1000 (normal closure) or a code from 3000 to 4999.'
+    }
+    const bytes = utf8Length(reason)
+    if (bytes > MAX_CLOSE_REASON) return `The reason can be at most ${MAX_CLOSE_REASON} bytes of UTF-8; this one is ${bytes}.`
+    return null
+}
+
+// --------------------------------------------------------- binary input ---
+
+/**
+ * Bytes written in hex: "de ad be ef", "DEADBEEF", "0xde, 0xad" or
+ * "de:ad:be:ef". Returns { bytes } or { error }.
+ */
+export function parseHexBytes(text) {
+    const digits = String(text ?? '')
+        .split(/[\s,:;_-]+/)
+        .map(token => token.replace(/^0x/i, ''))
+        .join('')
+    if (!digits) return { error: 'Enter the bytes in hex, such as de ad be ef.' }
+    const bad = /[^0-9a-f]/i.exec(digits)
+    if (bad) return { error: `“${bad[0]}” isn’t a hex digit. Use 0–9 and a–f; spaces, colons and 0x prefixes are fine.` }
+    if (digits.length % 2) return { error: `Hex needs two digits per byte, and this has ${digits.length} digits.` }
+    const bytes = new Uint8Array(digits.length / 2)
+    for (let i = 0; i < bytes.length; i++) bytes[i] = Number.parseInt(digits.slice(i * 2, i * 2 + 2), 16)
+    return { bytes }
+}
+
+/**
+ * Bytes written in Base64 or base64url (- and _). Whitespace is ignored and
+ * the = padding is optional. Returns { bytes } or { error }.
+ */
+export function parseBase64Bytes(text) {
+    const compact = String(text ?? '').replace(/\s+/g, '')
+    if (!compact) return { error: 'Enter the bytes in Base64, such as 3q2+7w==.' }
+    const bad = /[^A-Za-z0-9+/_=-]/.exec(compact)
+    if (bad) return { error: `“${bad[0]}” isn’t a Base64 character. Use A–Z, a–z, 0–9, + and / (or - and _), and = only as padding at the end.` }
+    const body = compact.replace(/=+$/, '')
+    const padding = compact.length - body.length
+    if (body.includes('=')) return { error: 'The = padding can only come at the end.' }
+    if (body.length % 4 === 1) return { error: 'This isn’t complete Base64: a character is missing or one too many.' }
+    if (padding > 0 && (padding > 2 || compact.length % 4 !== 0)) return { error: 'The = padding doesn’t fit the length. Remove it, or check for a missing character.' }
+    const binary = atob(body.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (body.length % 4)) % 4))
+    return { bytes: Uint8Array.from(binary, c => c.charCodeAt(0)) }
+}
+
+// ----------------------------------------------------------- JSON paths ---
+
+/**
+ * Parses a path to a value inside JSON: `choices.0.delta.content`,
+ * `choices[0].delta.content`, `$.message.content` or `["odd.key"].text`.
+ * Returns { keys } (array indexes are digit strings) or { error }. An empty
+ * path (or `$`) means the whole value.
+ */
+export function parseJsonPath(text) {
+    let s = String(text ?? '').trim()
+    if (s.startsWith('$')) s = s.slice(1)
+    if (s.startsWith('.')) s = s.slice(1)
+    const keys = []
+    let i = 0
+    while (i < s.length) {
+        if (s[i] === '[') {
+            const rest = s.slice(i + 1)
+            const index = /^\s*(\d+)\s*\]/.exec(rest)
+            const double = !index && /^\s*"((?:[^"\\]|\\.)*)"\s*\]/.exec(rest)
+            const single = !index && !double && /^\s*'([^']*)'\s*\]/.exec(rest)
+            const match = index || double || single
+            if (!match) return { error: 'Inside [ ], write an index such as [0] or a quoted key such as ["name"].' }
+            if (double) {
+                try {
+                    keys.push(JSON.parse(`"${double[1]}"`))
+                } catch {
+                    return { error: `The key “${double[1]}” has an invalid escape.` }
+                }
+            } else {
+                keys.push(match[1])
+            }
+            i += 1 + match[0].length
+        } else {
+            let j = i
+            while (j < s.length && s[j] !== '.' && s[j] !== '[') j++
+            const key = s.slice(i, j).trim()
+            if (!key) return { error: 'A key is missing between two dots.' }
+            keys.push(key)
+            i = j
+        }
+        if (i < s.length && s[i] === '.') {
+            i++
+            if (i === s.length) return { error: 'The path can’t end with a dot.' }
+        } else if (i < s.length && s[i] !== '[') {
+            return { error: 'Separate keys with dots, such as choices.0.delta.content.' }
+        }
+    }
+    return { keys }
+}
+
+/** The value at `keys` (from parseJsonPath) inside a parsed JSON value, or undefined. */
+export function getAtPath(value, keys) {
+    let current = value
+    for (const key of keys) {
+        if (Array.isArray(current)) {
+            if (!/^\d+$/.test(key)) return undefined
+            current = current[Number(key)]
+        } else if (current !== null && typeof current === 'object' && Object.hasOwn(current, key)) {
+            current = current[key]
+        } else {
+            return undefined
+        }
+    }
+    return current
+}
+
+/** The string at `keys` in a JSON text, or undefined (not JSON, or no string there). */
+export function stringAtPath(jsonText, keys) {
+    let value
+    try {
+        value = JSON.parse(jsonText)
+    } catch {
+        return undefined
+    }
+    const found = getAtPath(value, keys)
+    return typeof found === 'string' ? found : undefined
+}
+
+/**
+ * Joins the strings found at `keys` in each JSON text, such as the content
+ * deltas of a streamed LLM answer. Texts that aren't JSON (like "[DONE]"),
+ * or have no string there, are skipped. Returns { text, matched }.
+ */
+export function joinJsonStrings(jsonTexts, keys) {
+    let text = ''
+    let matched = 0
+    for (const raw of jsonTexts) {
+        const piece = stringAtPath(raw, keys)
+        if (piece === undefined) continue
+        text += piece
+        matched++
+    }
+    return { text, matched }
+}
+
 // ----------------------------------------------------------- formatting ---
 
 const pad = (n, width = 2) => String(n).padStart(width, '0')
@@ -262,7 +412,8 @@ export function isJsonContainer(text) {
 /**
  * Re-indents valid JSON by changing whitespace only, so that big numbers and
  * escapes stay exactly as they were sent (JSON.parse + stringify would round
- * 12345678901234567890 and rewrite "é"). The same as the HTTP side's.
+ * 12345678901234567890 and turn escaped characters into literal ones). The
+ * same as the HTTP side's.
  */
 export function prettyJson(text) {
     const out = []
@@ -302,6 +453,40 @@ export function prettyJson(text) {
         }
     }
     return out.join('')
+}
+
+// ------------------------------------------------------------- headers ---
+
+/**
+ * Header rows ({ key, value }) as a Headers object, with {{variables}} filled
+ * in by `resolve(text, unresolvedSet)`. Returns { headers, list, unresolved,
+ * dropped }: list has the names as written (for messages), unresolved the
+ * undefined variables, dropped the headers browsers don't send. Or { error }
+ * for a header the Headers API refuses.
+ */
+export function buildHeaders(rows, resolve) {
+    const unresolved = new Set()
+    const list = rows
+        .filter(h => h.key.trim())
+        .map(h => ({ key: resolve(h.key.trim(), unresolved), value: resolve(h.value, unresolved) }))
+    const headers = new Headers()
+    for (const h of list) {
+        try {
+            headers.append(h.key, h.value)
+        } catch {
+            return { error: `The header “${h.key}” can’t be sent. Names may only use letters, digits and !#$%&'*+-.^_\`|~, and values must be Latin-1 text without line breaks.` }
+        }
+    }
+    const dropped = [...new Set(list.filter(h => isForbiddenHeader(h.key)).map(h => h.key))]
+    return { headers, list, unresolved: [...unresolved], dropped }
+}
+
+/** Notes about what buildHeaders() couldn't send as written. */
+export function headerNotes({ dropped, unresolved }) {
+    const notes = []
+    if (dropped.length) notes.push(`The browser doesn’t let pages send ${dropped.join(', ')}, so ${dropped.length > 1 ? 'they were' : 'it was'} left out.`)
+    if (unresolved.length) notes.push(`Sent with undefined variables left as written: ${unresolved.map(n => `{{${n}}}`).join(', ')}.`)
+    return notes
 }
 
 // ---------------------------------------------------------------- CORS ---

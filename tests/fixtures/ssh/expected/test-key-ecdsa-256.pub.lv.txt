@@ -1,0 +1,12 @@
+256 SHA256:e7n3m4NmnArn3s86PssQDol+IXiFqY/QlGluyNP+FM0 test-ecdsa-256 (ECDSA)
++---[ECDSA 256]---+
+|                 |
+|     o o         |
+|    = o .        |
+| . B o = .       |
+|  = B = E .      |
+|   = = o = o     |
+|    o + + *. o   |
+|     o . = =X... |
+|      .  .=**B*o |
++----[SHA256]-----+

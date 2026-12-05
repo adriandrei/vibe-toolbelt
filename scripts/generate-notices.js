@@ -15,6 +15,7 @@ const NOTES = {
     exifreader: 'MPL-2.0. Used unmodified; source code: https://github.com/mattiasw/ExifReader',
     jszip: 'Dual-licensed MIT or GPL-3.0-or-later; used under the MIT licence.',
     '@wordlist/english-eff': 'The package is MIT; the word list it contains is the Electronic Frontier Foundation\'s long word list for passphrases, licensed CC BY 3.0 US (https://www.eff.org/dice). Used by the Password Generator.',
+    'sql.js': 'MIT. SQLite compiled to WebAssembly (SQLite itself is in the public domain). Loaded only by the SQL Playground, in a Web Worker.',
     prettier: 'MIT. Only the standalone build and the language plugins are used, loaded on demand by the Code Formatters page. The plugins bundle third-party code (Babel, TypeScript under Apache-2.0, PostCSS and others), listed in `node_modules/prettier/THIRD-PARTY-NOTICES.md`.',
     '@fontsource-variable/inter': 'The Inter font files are licensed under the SIL Open Font License 1.1.',
     '@fontsource-variable/jetbrains-mono': 'The JetBrains Mono font files are licensed under the SIL Open Font License 1.1.',
@@ -39,6 +40,7 @@ const sourceOf = (meta) => {
         .replace(/^git:\/\//, 'https://')
         .replace(/^github:/, 'https://github.com/')
         .replace(/^([\w.-]+\/[\w.-]+)$/, 'https://github.com/$1') // "owner/repo" shorthand
+        .replace(/^http:\/\/github\.com\//, 'https://github.com/')
         .replace(/\.git$/, '')
 }
 

@@ -303,6 +303,160 @@
 .badge-danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
 .badge-info { background: var(--info-bg); color: var(--info); border-color: var(--info-border); }
 
+/* "New" next to recently added tools (sidebar, Home, What's new). Solid accent
+   with the button text colour: the theme keeps that pair readable for every
+   accent hue, also on a selected sidebar item. */
+.badge-new {
+    background: var(--primary);
+    color: var(--on-primary);
+    border-color: var(--primary);
+    flex-shrink: 0;
+    margin-left: 0.4rem;
+    padding: 0 0.4rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.02em;
+    vertical-align: 0.1em;
+}
+
+/* What's new: sidebar link, Home notice, page */
+.whats-new-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.whats-new-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--primary);
+    flex-shrink: 0;
+}
+
+.whats-new-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+    background: var(--primary-glow);
+    border: 1px solid var(--primary-border);
+    border-radius: var(--radius-lg);
+}
+
+.whats-new-notice-icon {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--primary-text);
+}
+
+.whats-new-notice-text {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 4px;
+}
+
+.whats-new-notice-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.whats-new-notice-tools {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
+.whats-new-notice-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    flex-shrink: 0;
+}
+
+@media (max-width: 639.98px) {
+    .whats-new-notice {
+        flex-wrap: wrap;
+    }
+
+    .whats-new-notice-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+
+.whats-new-entry {
+    display: grid;
+    gap: var(--space-xs);
+}
+
+.whats-new-title {
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+.whats-new-date {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.whats-new-list {
+    margin: var(--space-xs) 0 0;
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 6px;
+    color: var(--text-muted);
+}
+
+.whats-new-tool {
+    font-weight: 600;
+}
+
+/* Update ready (src/components/UpdatePrompt.jsx) */
+.update-toast {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    z-index: 9100;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: min(440px, calc(100vw - 32px));
+    padding: 12px 12px 12px 14px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--primary-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+}
+
+.update-toast-icon {
+    flex-shrink: 0;
+    color: var(--primary-text);
+}
+
+.update-toast-text {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.update-toast-text strong {
+    font-size: 0.95rem;
+    color: var(--text-main);
+}
+
+.update-toast-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
 .chip {
     display: inline-flex;
     align-items: center;

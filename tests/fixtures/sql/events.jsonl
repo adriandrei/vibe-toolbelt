@@ -1,0 +1,5 @@
+{"event":"signup","user":1,"at":"2024-05-01T10:00:00Z"}
+{"event":"login","user":1,"at":"2024-05-01T10:05:00Z","meta":{"ip":"10.0.0.1"}}
+
+{"event":"login","user":2,"at":"2024-05-02T08:00:00Z"}
+{"event":"purchase","user":1,"at":"2024-05-03T12:30:00Z","meta":{"amount":42}}

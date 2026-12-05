@@ -5,8 +5,9 @@ import { useFavorites } from '../hooks/useFavorites'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 import { useTheme } from './ThemeProvider'
 import { usePipeline } from '../contexts/PipelineContext'
-import { ALL_TOOLS, SETTINGS_TOOL, TOOL_CATEGORIES, searchTools } from '../config/tools'
+import { ALL_TOOLS, SETTINGS_TOOL, TOOL_CATEGORIES, isNewTool, searchTools } from '../config/tools'
 import { BRAND } from '../config/brand'
+import { useWhatsNew } from '../hooks/useWhatsNew'
 
 const navItemStyle = (isActive) => ({
     display: 'flex',
@@ -39,6 +40,7 @@ function NavItem({ item, onNavigate, isFav, onToggleFav, showPin }) {
             >
                 <item.icon size={16} aria-hidden="true" style={{ flexShrink: 0 }} />
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.label}</span>
+                {isNewTool(item) && <span className="badge badge-primary badge-new">New</span>}
             </NavLink>
 
             <div style={{ position: 'absolute', right: 6, top: '50%', transform: 'translateY(-50%)', display: 'flex' }}>
@@ -127,6 +129,7 @@ export default function Sidebar({ isOpen, isDesktop, onClose, onOpenSearch }) {
     const [activeIndex, setActiveIndex] = useState(0)
     const { favorites, toggleFavorite } = useFavorites()
     const [collapsed, setCollapsed] = useLocalStorage('pt-sidebar-collapsed', [])
+    const { unseen } = useWhatsNew()
     const navigate = useNavigate()
     const searchRef = useRef(null)
 
@@ -313,6 +316,10 @@ export default function Sidebar({ isOpen, isDesktop, onClose, onOpenSearch }) {
                         <span>Settings</span>
                     </NavLink>
                     <div style={{ width: '100%', display: 'flex', justifyContent: 'center', gap: 'var(--space-md)', fontSize: '0.75rem' }}>
+                        <Link to="/whats-new" onClick={afterNavigate} className="whats-new-link" style={{ color: 'var(--text-dim)' }}>
+                            What’s new
+                            {unseen.length > 0 && <span className="whats-new-dot"><span className="sr-only"> (updates you haven’t seen)</span></span>}
+                        </Link>
                         <Link to="/privacy" onClick={afterNavigate} style={{ color: 'var(--text-dim)' }}>Privacy</Link>
                         <Link to="/terms" onClick={afterNavigate} style={{ color: 'var(--text-dim)' }}>Terms</Link>
                     </div>

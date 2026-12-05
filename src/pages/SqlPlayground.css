@@ -1,0 +1,618 @@
+/* SQL Playground (src/pages/SqlPlayground.jsx) */
+
+.sqlp-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-md);
+    align-items: start;
+    border-radius: var(--radius-lg);
+    outline: 2px dashed transparent;
+    outline-offset: 4px;
+    transition: outline-color 0.15s ease;
+}
+
+/* Tables beside the editor once the pane is wide enough */
+[data-pane-size="md"] .sqlp-layout,
+[data-pane-size="lg"] .sqlp-layout {
+    grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr);
+}
+
+.sqlp-layout.is-dragging {
+    outline-color: var(--primary);
+}
+
+.sqlp-main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    min-width: 0;
+}
+
+.sqlp-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    min-width: 0;
+}
+
+.sqlp-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-sm);
+    min-height: 32px;
+}
+
+.sqlp-panel-actions {
+    display: flex;
+    gap: var(--space-xxs);
+}
+
+.sqlp-engine,
+.sqlp-summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.sqlp-select {
+    width: auto;
+    padding: 0.35rem 0.6rem;
+    font-size: 0.85rem;
+}
+
+/* ---------- Tables panel ---------- */
+
+.sqlp-drop {
+    justify-content: flex-start;
+    gap: var(--space-sm);
+    padding: 0.7rem 0.85rem;
+    text-align: left;
+}
+
+.sqlp-drop-icon {
+    flex-shrink: 0;
+    color: var(--primary-text);
+}
+
+.sqlp-drop-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.sqlp-drop-label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.sqlp-drop-hint {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+}
+
+.sqlp-details {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-subtle);
+}
+
+.sqlp-details > summary {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.sqlp-details[open] > summary {
+    border-bottom: 1px solid var(--border);
+}
+
+.sqlp-details-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding: var(--space-sm) 0.75rem 0.75rem;
+}
+
+.sqlp-paste {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    padding: 0.5rem;
+    min-height: 5.5rem;
+    resize: vertical;
+}
+
+.sqlp-paste-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-sm);
+}
+
+.sqlp-paste-name {
+    flex: 1 1 8rem;
+    min-width: 0;
+}
+
+.sqlp-paste-name input {
+    padding: 0.4rem 0.6rem;
+    font-size: 0.85rem;
+}
+
+.sqlp-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-md);
+}
+
+.sqlp-progress {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    padding: var(--space-sm) 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-subtle);
+}
+
+.sqlp-progress-text {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    min-width: 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+}
+
+.sqlp-progress-text strong {
+    color: var(--text-main);
+}
+
+.sqlp-progress-bar {
+    flex: 1 1 100%;
+    width: 100%;
+    height: 6px;
+}
+
+.sqlp-table-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.sqlp-table-item {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-subtle);
+    padding: 0.35rem 0.4rem 0.4rem;
+    min-width: 0;
+}
+
+.sqlp-table-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xxs);
+    min-width: 0;
+}
+
+.sqlp-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 28px;
+    padding: 0.2rem 0.35rem;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-main);
+    text-align: left;
+}
+
+.sqlp-name svg {
+    flex-shrink: 0;
+    color: var(--primary-text);
+}
+
+.sqlp-name-text {
+    overflow-wrap: anywhere;
+}
+
+.sqlp-name:hover,
+.sqlp-col:hover {
+    background: var(--bg-hover);
+}
+
+.sqlp-count {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    padding-right: var(--space-xxs);
+}
+
+.sqlp-table-error {
+    margin: var(--space-xs) 0 0;
+    padding: 0 0.35rem;
+    font-size: 0.78rem;
+    color: var(--warning);
+    overflow-wrap: anywhere;
+}
+
+.sqlp-columns > summary {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 24px;
+    padding: 0 0.35rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    width: fit-content;
+}
+
+.sqlp-columns > summary::before {
+    content: '▸';
+    font-size: 0.7rem;
+}
+
+.sqlp-columns[open] > summary::before {
+    content: '▾';
+}
+
+.sqlp-columns > summary::-webkit-details-marker {
+    display: none;
+}
+
+.sqlp-columns ul {
+    list-style: none;
+    margin: 0;
+    padding: 0.15rem 0 0 0.6rem;
+}
+
+.sqlp-columns li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.sqlp-col {
+    min-width: 0;
+    min-height: 24px;
+    padding: 0.1rem 0.35rem;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-main);
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.sqlp-pk {
+    flex-shrink: 0;
+    color: var(--warning);
+}
+
+.sqlp-type {
+    margin-left: auto;
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
+.sqlp-rename {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xxs);
+}
+
+.sqlp-rename input {
+    flex: 1 1 8rem;
+    min-width: 0;
+    padding: 0.3rem 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+}
+
+.sqlp-rename-error {
+    flex: 1 1 100%;
+    margin-top: 0;
+}
+
+.sqlp-empty {
+    padding: var(--space-lg) var(--space-sm);
+}
+
+.sqlp-privacy {
+    margin-top: 0;
+}
+
+/* ---------- Editor ---------- */
+
+.sqlp-editor {
+    min-height: 11rem;
+    padding: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.55;
+    tab-size: 4;
+    white-space: pre;
+    overflow-wrap: normal;
+    overflow-x: auto;
+    resize: vertical;
+}
+
+.sqlp-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.sqlp-shortcut {
+    flex: 1 1 14rem;
+    margin-top: 0;
+}
+
+/* No keyboard shortcuts to mention on touch screens */
+@media (hover: none) {
+    .sqlp-kbd-hint {
+        display: none;
+    }
+}
+
+.sqlp-samples {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+}
+
+.sqlp-samples-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.sqlp-error-message {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Results ---------- */
+
+.sqlp-running {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.sqlp-result {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    min-width: 0;
+    padding-top: var(--space-xs);
+}
+
+.sqlp-result + .sqlp-result,
+.sqlp-done + .sqlp-result,
+.sqlp-result + .sqlp-done {
+    border-top: 1px solid var(--border);
+    padding-top: var(--space-sm);
+}
+
+.sqlp-result-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-sm);
+}
+
+.sqlp-result-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-xs) var(--space-sm);
+}
+
+.sqlp-result-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.sqlp-result-meta {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.sqlp-result-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+}
+
+.sqlp-result-sql,
+.sqlp-done-sql {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.sqlp-table-wrap {
+    max-height: min(70vh, 42rem);
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-inset);
+}
+
+.sqlp-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    min-width: 100%;
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.sqlp-table th,
+.sqlp-table td {
+    padding: 0.35rem 0.6rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+}
+
+.sqlp-table td {
+    max-width: 28rem;
+    font-family: var(--font-mono);
+    color: var(--text-code);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.sqlp-table .is-num {
+    text-align: right;
+}
+
+.sqlp-table td.is-num {
+    white-space: nowrap;
+}
+
+.sqlp-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--bg-elevated);
+    white-space: nowrap;
+}
+
+.sqlp-col-name {
+    display: block;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.sqlp-col-type {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.sqlp-table tbody tr:nth-child(even) td,
+.sqlp-table tbody tr:nth-child(even) th {
+    background: var(--bg-subtle);
+}
+
+.sqlp-table .sqlp-rownum {
+    width: 1%;
+    text-align: right;
+    font-weight: 400;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.sqlp-null {
+    font-family: var(--font-family);
+    font-size: 0.72rem;
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+}
+
+.sqlp-dim {
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+.sqlp-cell-btn {
+    min-width: 24px;
+    min-height: 24px;
+    margin-left: 2px;
+    padding: 0 0.35rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-hover);
+    background: var(--bg-subtle);
+    font-family: var(--font-family);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--primary-text);
+    white-space: nowrap;
+}
+
+.sqlp-cell-btn:hover {
+    background: var(--bg-hover);
+}
+
+.sqlp-cell-more {
+    margin-left: 4px;
+}
+
+.sqlp-more {
+    display: flex;
+    justify-content: center;
+}
+
+.sqlp-note {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+.sqlp-done {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-sm);
+    min-width: 0;
+    font-size: 0.82rem;
+}
+
+.sqlp-done-icon {
+    flex-shrink: 0;
+    align-self: center;
+    color: var(--success);
+}
+
+.sqlp-done-sql {
+    flex: 1 1 auto;
+}
+
+.sqlp-done-meta {
+    flex-shrink: 0;
+    color: var(--text-muted);
+}
+
+.sqlp-value {
+    max-height: 60vh;
+    margin: 0;
+}

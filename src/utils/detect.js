@@ -154,6 +154,25 @@ function detectPem(text) {
     return { label, detail: types.length > 1 ? `${types.length} blocks` : undefined }
 }
 
+// OpenSSH key types, certificates included
+const SSH_KEY_TYPE = String.raw`(?:ssh-(?:ed25519|rsa|dss)|ecdsa-sha2-nistp(?:256|384|521))(?:-cert-v01@openssh\.com)?|sk-(?:ssh-ed25519|ecdsa-sha2-nistp256)(?:-cert-v01)?@openssh\.com`
+// "[@marker] [options or host names] type AAAA… [comment]": a .pub, authorized_keys or known_hosts line
+const SSH_KEY_LINE = new RegExp(String.raw`^(?:@(?:cert-authority|revoked)\s+)?(?:(?:[^\s"]|"(?:[^"\\]|\\.)*")+\s+)?(?:${SSH_KEY_TYPE})\s+AAAA[A-Za-z0-9+/]+={0,2}(?:\s|$)`)
+const SSH_BARE_LINE = new RegExp(String.raw`^(?:${SSH_KEY_TYPE})\s`)
+
+// SSH keys for the SSH Key Inspector: OpenSSH private keys, RFC 4716 public
+// keys, and lines of .pub files, authorized_keys or known_hosts
+function detectSsh(text) {
+    if (/^-----BEGIN OPENSSH PRIVATE KEY-----$/m.test(text)) return { label: 'OpenSSH private key' }
+    if (/^---- BEGIN SSH2 PUBLIC KEY ----$/m.test(text)) return { label: 'SSH2 public key (RFC 4716)' }
+    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#'))
+    if (!lines.length || lines.length > 20000 || !lines.every(l => SSH_KEY_LINE.test(l))) return null
+    if (lines.length === 1 && SSH_BARE_LINE.test(lines[0])) return { label: /^\S+-cert-v01@openssh\.com\s/.test(lines[0]) ? 'SSH certificate' : 'SSH public key' }
+    if (lines.some(l => /^(?:\|1\||@cert-authority|@revoked|\[)/.test(l))) return { label: 'known_hosts', detail: `${lines.length} entries` }
+    if (lines.some(l => !SSH_BARE_LINE.test(l) && /^[^\s]*(?:=")/.test(l))) return { label: 'authorized_keys', detail: `${lines.length} keys` }
+    return { label: lines.every(l => SSH_BARE_LINE.test(l)) ? 'SSH public keys' : 'authorized_keys or known_hosts', detail: `${lines.length} keys` }
+}
+
 // TOML: [tables] and key = value lines whose values are TOML values
 const TOML_HEADER = /^\[{1,2}\s*[A-Za-z0-9_"'.\- ]+\s*\]{1,2}$/
 const TOML_KEY_VALUE = /^[A-Za-z0-9_"'.\- ]+?\s*=\s*(".*"|'.*'|"""|'''|[+-]?(\d[\d_]*(\.\d+)?([eE][+-]?\d+)?|0x[0-9a-fA-F_]+|0o[0-7_]+|0b[01_]+|inf|nan)|true|false|\d{4}-\d{2}-\d{2}([T ][\d:.]+(Z|[+-]\d{2}:\d{2})?)?|\d{2}:\d{2}(:\d{2})?|\[.*|\{.*\})\s*(#.*)?$/
@@ -248,6 +267,10 @@ export function detectFormats(raw) {
     // PEM certificates, CSRs and keys
     const pem = detectPem(text)
     if (pem) add({ id: 'pem', label: pem.label, tool: '/certificate', confidence: 0.98, detail: pem.detail })
+
+    // SSH keys, authorized_keys and known_hosts
+    const ssh = detectSsh(text)
+    if (ssh) add({ id: 'ssh', label: ssh.label, tool: '/ssh-keys', confidence: 0.97, detail: ssh.detail })
 
     // JSON Web Token (signature may be empty for unsecured tokens)
     if (singleLine && /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*$/.test(text)) {
@@ -380,7 +403,7 @@ export function detectFormats(raw) {
         /^[A-Za-z0-9+/_-]+={0,2}$/.test(compact) &&
         !/^\d+$/.test(compact) &&
         !/^[0-9a-f]+$/i.test(compact) &&
-        !out.some(c => ['jwt', 'timestamp', 'hash', 'uuid', 'pem', 'hex'].includes(c.id))
+        !out.some(c => ['jwt', 'timestamp', 'hash', 'uuid', 'pem', 'ssh', 'hex'].includes(c.id))
     ) {
         const hasMixedCase = /[a-z]/.test(compact) && /[A-Z]/.test(compact)
         const padded = /=$/.test(compact) || compact.length % 4 === 0
@@ -410,7 +433,7 @@ export function detectFormats(raw) {
         add({ id: 'markdown', label: 'Markdown', tool: '/markdown', confidence: 0.6 })
     }
 
-    const structured = out.some(c => ['json', 'xml', 'svg', 'pem', 'curl', 'sql', 'yaml'].includes(c.id))
+    const structured = out.some(c => ['json', 'xml', 'svg', 'pem', 'ssh', 'curl', 'sql', 'yaml'].includes(c.id))
 
     // TOML
     if (!structured && !singleLine && looksLikeToml(text)) {

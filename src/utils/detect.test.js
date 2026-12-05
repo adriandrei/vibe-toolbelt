@@ -1,4 +1,5 @@
 import { Buffer } from 'node:buffer'
+import { readFileSync } from 'node:fs'
 // Note: in Node there is no DOMParser, so XML detection uses its regex-only fallback here.
 import { describe, expect, it } from 'vitest'
 import { analyzeContent as analyzeViaAnalyzers, detectFormats as detectViaAnalyzers } from './analyzers'
@@ -352,5 +353,34 @@ describe('more PEM shapes, HTML and GraphQL', () => {
         expect(first('fragment UserParts on User { id name }')).toMatchObject({ id: 'graphql' })
         expect(ids('query the database for users')).not.toContain('graphql')
         expect(ids('subscription renewal is due {soon}?')).not.toContain('graphql')
+    })
+})
+
+describe('SSH keys', () => {
+    const fixture = (name) => readFileSync(new URL(`../../tests/fixtures/ssh/${name}`, import.meta.url), 'utf8').trim()
+
+    it('single public keys and certificates', () => {
+        expect(first(fixture('test-key-ed25519.pub'))).toMatchObject({ id: 'ssh', tool: '/ssh-keys', label: 'SSH public key' })
+        expect(first(fixture('test-key-rsa-2048.pub'))).toMatchObject({ id: 'ssh', label: 'SSH public key' })
+        expect(first(fixture('test-key-ed25519-cert.pub'))).toMatchObject({ id: 'ssh', label: 'SSH certificate' })
+        expect(ids(fixture('test-key-ed25519.pub'))).not.toContain('base64')
+    })
+
+    it('OpenSSH private keys and RFC 4716 public keys', () => {
+        expect(first(fixture('test-key-ed25519'))).toMatchObject({ id: 'ssh', label: 'OpenSSH private key' })
+        expect(first(fixture('test-key-ecdsa-384.rfc4716.pub'))).toMatchObject({ id: 'ssh', label: 'SSH2 public key (RFC 4716)' })
+        expect(ids(fixture('test-key-ed25519'))).not.toContain('pem')
+    })
+
+    it('authorized_keys and known_hosts files', () => {
+        expect(first(fixture('authorized_keys'))).toMatchObject({ id: 'ssh', label: 'authorized_keys' })
+        expect(ids(fixture('authorized_keys'))).not.toContain('csv')
+        expect(first(fixture('known_hosts_hashed'))).toMatchObject({ id: 'ssh', label: 'known_hosts' })
+    })
+
+    it('not SSH: key-like words without key data, or prose', () => {
+        expect(ids('ssh-rsa is an old key type')).not.toContain('ssh')
+        expect(ids('ssh-ed25519 AAAA')).not.toContain('ssh')
+        expect(ids('ssh-ed25519 AAAAC3NzaC1lZDI1NTE5\nand then some notes')).not.toContain('ssh')
     })
 })

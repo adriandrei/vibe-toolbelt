@@ -1,0 +1,12 @@
+2048 SHA256:5N9dktU80BYDoo1CP5fIyc4LbcTlpWPqcurx5FwsiS0 test-ca-rsa (RSA)
++---[RSA 2048]----+
+|       .   o +oo.|
+|      . = O = .+o|
+|       ..% O  ..+|
+|       o* = .  o.|
+|       .S*    o .|
+|        *.+. . o |
+|       E O.o. .  |
+|        @ o      |
+|      .o +       |
++----[SHA256]-----+

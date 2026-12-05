@@ -1,0 +1,470 @@
+/* SSH Key Inspector & Generator (src/pages/SshKeys.jsx) */
+
+/* The mono font draws sequences such as ==, =.= and ** as ligatures; keys,
+   fingerprints and randomart must show their exact characters */
+.ssh-textarea,
+.ssh-code,
+.ssh-pre,
+.ssh-art,
+.ssh-chip,
+.ssh-file-name {
+    font-variant-ligatures: none;
+    font-feature-settings: 'liga' 0, 'calt' 0;
+}
+
+.ssh-tabs {
+    align-self: flex-start;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.ssh-input {
+    display: grid;
+    gap: var(--space-sm);
+}
+
+.ssh-textarea {
+    min-height: 150px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    word-break: break-all;
+}
+
+.ssh-file {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    min-width: 0;
+    padding: 0.4rem 0.4rem 0.4rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    font-size: 0.85rem;
+}
+
+.ssh-file-label {
+    flex: 1;
+    min-width: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.ssh-muted {
+    color: var(--text-muted);
+}
+
+.ssh-meta {
+    color: var(--text-dim);
+    font-size: 0.8rem;
+}
+
+.ssh-tight {
+    margin-top: 0;
+}
+
+.ssh-summary {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.ssh-summary:empty {
+    display: none;
+}
+
+.ssh-list {
+    display: grid;
+    gap: 2px;
+    padding-left: 1.1rem;
+    overflow-wrap: anywhere;
+}
+
+.ssh-code {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--text-code);
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.ssh-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-sm);
+    min-width: 0;
+}
+
+.ssh-check {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: var(--space-xs);
+    overflow-wrap: anywhere;
+}
+
+.ssh-check > svg {
+    flex: none;
+    margin-top: 0.2em;
+}
+
+.ssh-check.tone-success { color: var(--success); }
+.ssh-check.tone-danger { color: var(--danger); }
+
+/* ---------- Cards ---------- */
+
+.ssh-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    min-width: 0;
+}
+
+.ssh-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-sm) var(--space-md);
+}
+
+.ssh-head-main {
+    display: grid;
+    gap: var(--space-xs);
+    flex: 1 1 16rem;
+    min-width: 0;
+}
+
+.ssh-kicker {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+}
+
+.ssh-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text-main);
+    overflow-wrap: anywhere;
+}
+
+.ssh-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+}
+
+.ssh-badges .badge {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.ssh-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+}
+
+.ssh-section {
+    display: grid;
+    gap: var(--space-sm);
+    min-width: 0;
+}
+
+.ssh-section-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+/* ---------- Label / value lists ---------- */
+
+.ssh-fields {
+    display: grid;
+    grid-template-columns: minmax(7.5rem, max-content) minmax(0, 1fr);
+    gap: var(--space-sm) var(--space-md);
+    font-size: 0.9rem;
+}
+
+.ssh-fields > dt {
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.ssh-fields > dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+[data-pane-size="sm"] .ssh-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+}
+
+[data-pane-size="sm"] .ssh-fields > dd {
+    margin-bottom: var(--space-sm);
+}
+
+.ssh-options {
+    list-style: none;
+    display: grid;
+    gap: var(--space-xs);
+}
+
+/* The option as written, then what it does (wrapping below on narrow panes) */
+.ssh-options > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-sm);
+    min-width: 0;
+}
+
+.ssh-option-text {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.ssh-chips {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+}
+
+.ssh-chip {
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background: var(--bg-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-main);
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.ssh-chip.is-negated {
+    border-color: var(--warning-border);
+    background: var(--warning-bg);
+    color: var(--warning);
+}
+
+/* ---------- Fingerprints and randomart ---------- */
+
+.ssh-fp-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-md);
+}
+
+.ssh-fps {
+    display: grid;
+    gap: var(--space-xs);
+    flex: 1 1 18rem;
+    min-width: 0;
+}
+
+.ssh-fp-row {
+    display: grid;
+    grid-template-columns: minmax(7rem, max-content) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-sm);
+    font-size: 0.85rem;
+}
+
+.ssh-fp-label {
+    color: var(--text-muted);
+}
+
+[data-pane-size="sm"] .ssh-fp-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0;
+}
+
+[data-pane-size="sm"] .ssh-fp-label {
+    grid-column: 1 / -1;
+}
+
+.ssh-art-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-xs);
+}
+
+/* 19 × 11 characters, drawn exactly as ssh-keygen -lv prints them */
+.ssh-art {
+    margin: 0;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.2;
+    color: var(--text-code);
+    white-space: pre;
+}
+
+/* ---------- Outputs (keys to copy or download) ---------- */
+
+.ssh-output {
+    display: grid;
+    gap: var(--space-xs);
+    min-width: 0;
+}
+
+.ssh-output-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-sm);
+}
+
+.ssh-output-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-xs) var(--space-sm);
+    min-width: 0;
+}
+
+.ssh-output-title {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.ssh-output.is-secret .ssh-output-title > svg {
+    color: var(--warning);
+}
+
+.ssh-file-name {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.ssh-pre {
+    margin: 0;
+    max-height: 360px;
+    font-size: 0.75rem;
+    word-break: break-all;
+}
+
+.ssh-hidden {
+    padding: var(--space-sm) var(--space-md);
+    border: 1px dashed var(--border-hover);
+    border-radius: var(--radius-md);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.ssh-details > summary {
+    min-height: 24px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.ssh-details-body {
+    display: grid;
+    gap: var(--space-md);
+    margin-top: var(--space-sm);
+}
+
+/* ---------- Host check ---------- */
+
+.ssh-hostcheck {
+    display: grid;
+    gap: var(--space-sm);
+}
+
+.ssh-hostcheck-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-sm) var(--space-md);
+}
+
+.ssh-host-field {
+    flex: 1 1 16rem;
+    min-width: 0;
+}
+
+.ssh-port-field {
+    flex: 0 1 7rem;
+    min-width: 6rem;
+}
+
+.ssh-hostcheck-result:empty {
+    display: none;
+}
+
+.ssh-more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+/* ---------- Generate and convert ---------- */
+
+.ssh-generate {
+    display: grid;
+    gap: var(--space-md);
+}
+
+.ssh-generate-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-md);
+}
+
+.ssh-generate-row > div {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.ssh-generate-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
+    gap: var(--space-md);
+}
+
+.ssh-passphrase {
+    display: grid;
+    gap: var(--space-sm);
+    min-width: 0;
+}
+
+.ssh-generate-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.ssh-note,
+.ssh-privacy {
+    margin-top: 0;
+}
+
+.ssh-privacy {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+}

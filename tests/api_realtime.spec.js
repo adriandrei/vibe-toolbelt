@@ -101,22 +101,29 @@ function wsPage(page) {
 }
 
 function ssePage(page) {
-    const connection = page.getByRole('form', { name: 'Event stream connection' });
+    const panel = page.getByRole('region', { name: 'Stream client' });
+    const connection = panel.getByRole('form', { name: 'Stream connection' });
     return {
+        panel,
         connection,
         status: statusLine(connection),
-        url: connection.getByLabel('Event stream URL'),
+        method: connection.getByLabel('Stream method'),
+        url: connection.getByLabel('Stream URL'),
         connect: connection.getByRole('button', { name: 'Connect' }),
-        events: page.getByRole('region', { name: 'Events' }),
+        // The Headers, Body and Options tabs of the request
+        section: (name) => panel.getByRole('group', { name: 'Stream request' }).getByRole('button', { name: new RegExp(`^${name}`) }),
+        events: panel.getByRole('region', { name: 'Events' }),
+        joined: panel.getByRole('region', { name: 'Joined text content' }),
     };
 }
 
-async function addHeader(page, name, value) {
-    await page.getByRole('button', { name: 'Add header' }).click();
+// Adds a header row inside `scope` (each tab has its own rows)
+async function addHeader(scope, name, value) {
+    await scope.getByRole('button', { name: 'Add header' }).click();
     // Name fields suggest common headers (a datalist), which makes them comboboxes
-    const count = await page.getByLabel(/^Header \d+ name$/).count();
-    await page.getByLabel(`Header ${count} name`).fill(name);
-    await page.getByLabel(`Header ${count} value`).fill(value);
+    const count = await scope.getByLabel(/^Header \d+ name$/).count();
+    await scope.getByLabel(`Header ${count} name`).fill(name);
+    await scope.getByLabel(`Header ${count} value`).fill(value);
 }
 
 test.describe('API Tester: WebSocket', () => {
@@ -407,7 +414,7 @@ test.describe('API Tester: server-sent events', () => {
         const sse = ssePage(page);
 
         await sse.url.fill(`${SSE_URL}?topic=prices&access_token=url-secret`);
-        await addHeader(page, 'Authorization', 'Bearer {{token}}');
+        await addHeader(sse.panel, 'Authorization', 'Bearer {{token}}');
         await sse.connect.click();
         await expect(sse.status).toContainText('Stream ended');
         expect(requests).toHaveLength(1);
@@ -463,7 +470,8 @@ test.describe('API Tester: server-sent events', () => {
         await openTester(page, 'sse');
         const sse = ssePage(page);
         await sse.url.fill(SSE_URL);
-        await page.getByLabel('Reconnect automatically').check();
+        await sse.section('Options').click();
+        await sse.panel.getByLabel('Reconnect automatically').check();
         await sse.connect.click();
 
         const alert = sse.connection.getByRole('alert');
@@ -492,7 +500,7 @@ test.describe('API Tester: server-sent events', () => {
         const sse = ssePage(page);
         const alert = sse.connection.getByRole('alert');
         await sse.url.fill(SSE_URL);
-        await addHeader(page, 'Authorization', 'Bearer nope');
+        await addHeader(sse.panel, 'Authorization', 'Bearer nope');
 
         await sse.connect.click();
         await expect(alert).toContainText('The server answered 401 Unauthorized');
@@ -501,8 +509,9 @@ test.describe('API Tester: server-sent events', () => {
 
         mode = 'json';
         await sse.connect.click();
-        await expect(alert).toContainText('The response isn’t an event stream');
-        await expect(alert).toContainText('It’s application/json, but event streams must be text/event-stream.');
+        await expect(alert).toContainText('The response isn’t a stream this page can read');
+        await expect(alert).toContainText('It’s application/json, not text/event-stream or an NDJSON type.');
+        await expect(alert).toContainText('set Read as to NDJSON / JSON Lines in Options');
 
         mode = 'blocked';
         await sse.connect.click();
@@ -596,10 +605,10 @@ test.describe('API Tester: realtime panels are readable and accessible', () => {
     }
 
     async function openSse(page) {
-        await page.getByRole('group', { name: 'Protocol' }).getByRole('button', { name: /^SSE/ }).click();
+        await page.getByRole('group', { name: 'Protocol' }).getByRole('button', { name: /^Stream/ }).click();
         const sse = ssePage(page);
         await sse.url.fill(SSE_URL);
-        await addHeader(page, 'Authorization', 'Bearer {{missing}}');
+        await addHeader(sse.panel, 'Authorization', 'Bearer {{missing}}');
         await sse.connect.click();
         await expect(sse.status).toContainText('Stream ended');
         await sse.events.getByLabel(/^Show comments/).check();
@@ -638,5 +647,197 @@ test.describe('API Tester: realtime panels are readable and accessible', () => {
             await page.waitForTimeout(200);
             expect(await overflow()).toBeLessThanOrEqual(0);
         });
+    });
+});
+
+test.describe('API Tester: streams beyond GET', () => {
+    // OpenAI-style chunks: an empty first delta, three pieces of text, a
+    // finishing chunk without content, then the [DONE] sentinel
+    const chunk = (delta) => `data: ${JSON.stringify({ object: 'chat.completion.chunk', choices: [{ index: 0, delta }] })}\n\n`;
+    const LLM_STREAM = chunk({ role: 'assistant', content: '' }) + chunk({ content: 'Hello' }) + chunk({ content: ', world' })
+        + chunk({ content: '!' }) + chunk({}) + 'data: [DONE]\n\n';
+
+    test('POSTs an LLM-style body and joins the streamed answer', async ({ page, context }) => {
+        await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+        const requests = [];
+        await page.route(`${SSE_ORIGIN}/**`, async (route) => {
+            const request = route.request();
+            if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { ...CORS, 'access-control-allow-headers': 'authorization, content-type' } });
+            requests.push({ method: request.method(), headers: await request.allHeaders(), body: request.postData() });
+            return route.fulfill({ status: 200, headers: EVENT_STREAM, body: LLM_STREAM });
+        });
+        await openTester(page, 'sse', withVars({ model: 'small-model', key: 'sk-test-123' }));
+        const sse = ssePage(page);
+
+        await sse.method.selectOption('POST');
+        await sse.url.fill(`${SSE_ORIGIN}/v1/chat/completions`);
+        await addHeader(sse.panel, 'Authorization', 'Bearer {{key}}');
+        await sse.section('Body').click();
+        await sse.panel.getByLabel('Body', { exact: true }).fill('{"model":"{{model}}","stream":true,"messages":[{"role":"user","content":"Say hello"}]}');
+        await sse.connect.click();
+        await expect(sse.status).toContainText('Stream ended');
+
+        expect(requests).toHaveLength(1);
+        expect(requests[0].method).toBe('POST');
+        expect(requests[0].headers['content-type']).toBe('application/json');
+        expect(requests[0].headers.authorization).toBe('Bearer sk-test-123');
+        expect(JSON.parse(requests[0].body)).toEqual({ model: 'small-model', stream: true, messages: [{ role: 'user', content: 'Say hello' }] });
+        await expect(sse.events.getByText(`Sending POST to ${SSE_ORIGIN}/v1/chat/completions`)).toBeVisible();
+        // Every chunk is an event, [DONE] included, and a POST stream isn't reconnected
+        await expect(sse.events.getByRole('heading', { name: 'Events 6' })).toBeVisible();
+        await expect(row(sse.events, 'Received', 'message 6 B [DONE]')).toBeVisible();
+        await expect(sse.connection.getByRole('status').filter({ hasText: 'The server ended the stream' })).toContainText('The whole response has arrived.');
+
+        // The joined text reads as one answer, from any JSON path
+        await sse.events.getByRole('button', { name: 'Joined text' }).click();
+        await expect(sse.events.getByRole('button', { name: 'Joined text' })).toHaveAttribute('aria-pressed', 'true');
+        await expect(sse.joined).toHaveText('Hello, world!');
+        await expect(sse.panel.getByText('4 of 6 had some')).toBeVisible();
+        const path = sse.panel.getByLabel('JSON path');
+        await path.fill('choices[0].delta.role');
+        await expect(sse.joined).toHaveText('assistant');
+        await path.fill('choices..delta');
+        await expect(sse.panel.getByText('A key is missing between two dots.')).toBeVisible();
+        await sse.panel.getByLabel('Preset').selectOption('choices.0.delta.content');
+        await expect(path).toHaveValue('choices.0.delta.content');
+        await expect(sse.joined).toHaveText('Hello, world!');
+        await sse.panel.getByRole('region', { name: 'Joined text', exact: true }).getByRole('button', { name: 'Copy text' }).click();
+        await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('Hello, world!');
+
+        // Neither the body nor the key is stored
+        const stored = await page.evaluate(() => ({ ...localStorage }));
+        const rest = Object.entries(stored).filter(([key]) => key !== 'api-envs').map(([, value]) => value).join('\n');
+        for (const secret of ['sk-test-123', 'Say hello', 'Hello, world']) expect(rest).not.toContain(secret);
+    });
+
+    test('reads NDJSON line by line, flags invalid lines and joins Ollama-style content', async ({ page }) => {
+        const lines = [
+            JSON.stringify({ model: 'm', message: { role: 'assistant', content: 'Hi' }, done: false }),
+            JSON.stringify({ model: 'm', message: { role: 'assistant', content: ' there' }, done: false }),
+            'not json',
+            '{"done":true,"total_duration":12345678901234567890}',
+        ];
+        await page.route(`${SSE_ORIGIN}/**`, (route) => route.fulfill({
+            status: 200,
+            headers: { ...CORS, 'content-type': 'application/x-ndjson' },
+            body: `${lines.join('\r\n')}\r\n`,
+        }));
+        await openTester(page, 'sse');
+        const sse = ssePage(page);
+        await sse.url.fill(`${SSE_ORIGIN}/api/chat`);
+        await sse.connect.click();
+        await expect(sse.status).toContainText('Stream ended');
+        await expect(sse.events.getByText('Connected: 200 OK, application/x-ndjson')).toBeVisible();
+        await expect(sse.events.getByRole('heading', { name: 'Events 4' })).toBeVisible();
+        await expect(row(sse.events, 'Received', `line 1 JSON ${Buffer.byteLength(lines[0])} B ${lines[0]}`)).toBeVisible();
+
+        const invalid = 'line 3 Not JSON 8 B not json';
+        await row(sse.events, 'Received', invalid).click();
+        await expect(entry(sse.events, 'Received', invalid).getByText(/^Not valid JSON: /)).toBeVisible();
+        // The big number stays exact in the pretty view
+        const last = `line 4 JSON ${Buffer.byteLength(lines[3])} B ${lines[3]}`;
+        await row(sse.events, 'Received', last).click();
+        await expect.poll(() => codeText(entry(sse.events, 'Received', last))).toBe('{\n  "done": true,\n  "total_duration": 12345678901234567890\n}');
+
+        await sse.events.getByRole('button', { name: 'Joined text' }).click();
+        await sse.panel.getByLabel('Preset').selectOption('message.content');
+        await expect(sse.joined).toHaveText('Hi there');
+        await expect(sse.panel.getByText('2 of 4 had some')).toBeVisible();
+    });
+
+    test('reads another Content-Type as NDJSON when Read as is set by hand', async ({ page }) => {
+        await page.route(`${SSE_ORIGIN}/**`, (route) => route.fulfill({
+            status: 200,
+            headers: { ...CORS, 'content-type': 'text/plain; charset=utf-8' },
+            body: '{"n":1}\n{"n":2}\n',
+        }));
+        await openTester(page, 'sse');
+        const sse = ssePage(page);
+        await sse.url.fill(`${SSE_ORIGIN}/logs`);
+        await sse.connect.click();
+        const alert = sse.connection.getByRole('alert');
+        await expect(alert).toContainText('The response isn’t a stream this page can read');
+        await expect(alert.getByRole('region', { name: 'Response body' })).toHaveText('{"n":1}\n{"n":2}\n');
+
+        await sse.section('Options').click();
+        await sse.panel.getByLabel('Read as').selectOption('ndjson');
+        // Reconnecting is EventSource's, for event streams only
+        await expect(sse.panel.getByLabel('Reconnect automatically')).toBeDisabled();
+        await sse.connect.click();
+        await expect(sse.status).toContainText('Stream ended');
+        await expect(sse.events.getByText('Connected: 200 OK, text/plain; charset=utf-8, read as NDJSON')).toBeVisible();
+        await expect(row(sse.events, 'Received', 'line 1 JSON 7 B {"n":1}')).toBeVisible();
+        await expect(row(sse.events, 'Received', 'line 2 JSON 7 B {"n":2}')).toBeVisible();
+    });
+});
+
+test.describe('API Tester: WebSocket binary messages and close codes', () => {
+    test('sends binary messages written in hex or Base64, after checking them', async ({ page }) => {
+        const server = await mockEchoServer(page);
+        await openTester(page, 'ws');
+        const ws = wsPage(page);
+        await ws.url.fill(WS_URL);
+        await ws.connect.click();
+        await expect(ws.status).toContainText('Connected');
+        const format = page.getByRole('group', { name: 'Message format' });
+
+        await format.getByRole('button', { name: 'Binary (hex)' }).click();
+        await ws.composer.fill('de ad be ef 00 4');
+        await expect(page.getByText('Hex needs two digits per byte, and this has 11 digits.')).toBeVisible();
+        await expect(ws.composer).toHaveAttribute('aria-invalid', 'true');
+        await expect(ws.send).toBeDisabled();
+        await ws.composer.fill('0xde, 0xad, 0xbe, 0xef, 0x00, 0x41');
+        await expect(page.getByText(/^6 bytes, sent as one binary message\./)).toBeVisible();
+        await ws.send.click();
+        await expect(row(ws.log, 'Sent', 'Binary 6 B de ad be ef 00 41')).toBeVisible();
+        await expect(row(ws.log, 'Received', 'Binary 6 B de ad be ef 00 41')).toBeVisible();
+
+        await format.getByRole('button', { name: 'Binary (Base64)' }).click();
+        await ws.composer.fill('3q2*');
+        await expect(page.getByText('“*” isn’t a Base64 character.', { exact: false })).toBeVisible();
+        const text = 'Hello, 世界';
+        await ws.composer.fill(Buffer.from(text).toString('base64'));
+        await ws.composer.press('Control+Enter');
+        await expect.poll(() => server.received.length).toBe(2);
+        expect(Buffer.isBuffer(server.received[0])).toBe(true);
+        expect([...server.received[0]]).toEqual([0xde, 0xad, 0xbe, 0xef, 0x00, 0x41]);
+        expect(server.received[1].toString('utf8')).toBe(text);
+
+        // Binary that happens to be UTF-8 can be read as text
+        const hex = Buffer.from(text).toString('hex').match(/../g).join(' ');
+        const echoed = `Binary ${Buffer.byteLength(text)} B ${hex}`;
+        await row(ws.log, 'Received', echoed).click();
+        await entry(ws.log, 'Received', echoed).getByRole('button', { name: 'Text' }).click();
+        await expect.poll(() => codeText(entry(ws.log, 'Received', echoed))).toBe(text);
+    });
+
+    test('disconnects with a chosen close code and reason, after checking them', async ({ page }) => {
+        const server = await mockEchoServer(page);
+        await openTester(page, 'ws');
+        const ws = wsPage(page);
+        await ws.url.fill(WS_URL);
+        await ws.connect.click();
+        await expect(ws.status).toContainText('Connected');
+        const code = ws.connection.getByLabel('Close code');
+        const reason = ws.connection.getByLabel('Close reason (optional)');
+        await expect(code).toHaveValue('1000');
+
+        await code.fill('1001');
+        await expect(ws.connection.getByText('Pages can close with 1000 (normal closure) or a code from 3000 to 4999.')).toBeVisible();
+        await expect(code).toHaveAttribute('aria-invalid', 'true');
+        await expect(ws.disconnect).toBeDisabled();
+        await code.fill('4000');
+        await reason.fill('é'.repeat(62));
+        await expect(ws.connection.getByText('The reason can be at most 123 bytes of UTF-8; this one is 124.')).toBeVisible();
+        await expect(ws.disconnect).toBeDisabled();
+        await reason.fill('Done testing');
+        await expect(ws.disconnect).toBeEnabled();
+
+        await ws.disconnect.click();
+        await expect(ws.status).toContainText('Disconnected');
+        await expect(ws.status).toContainText('4000 Application code');
+        await expect(ws.status).toContainText('“Done testing”');
+        expect(server.closed).toEqual({ code: 4000, reason: 'Done testing' });
+        await expect(ws.log.getByText('Disconnected (4000 Application code): “Done testing”')).toBeVisible();
     });
 });

@@ -1,17 +1,21 @@
 import { test, expect } from '@playwright/test';
 import { useTheme } from './helpers.js';
 
-// Replaces a page module with one that throws while rendering.
+// Replaces a page module with one that throws while rendering: the source file
+// on the dev server, or the page's chunk in a production build.
 async function makePageCrash(page, file) {
-    await page.route(`**/src/pages/${file}.jsx*`, (route) =>
-        route.fulfill({
-            contentType: 'application/javascript',
-            body: 'export default function Broken() { throw new Error("Simulated crash") }',
-        })
-    );
+    const broken = (route) => route.fulfill({
+        contentType: 'application/javascript',
+        body: 'export default function Broken() { throw new Error("Simulated crash") }',
+    });
+    await page.route(`**/src/pages/${file}.jsx*`, broken);
+    await page.route(new RegExp(`/assets/${file}-[\\w-]+\\.js$`), broken);
 }
 
 test.describe('Error isolation', () => {
+    // Requests a service worker answers (production builds) never reach page.route
+    test.use({ serviceWorkers: 'block' });
+
     test('A crashing page does not follow you to the next page', async ({ page }) => {
         await makePageCrash(page, 'Lorem');
         await page.goto('/lorem');

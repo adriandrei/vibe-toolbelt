@@ -1,0 +1,13 @@
+test-key-rsa-3072-cert.pub:
+        Type: ssh-rsa-cert-v01@openssh.com user certificate
+        Public key: RSA-CERT SHA256:5oZmnrOF7LFcQp2qtcyfBQn2odW1M/cI2soSG1/M7pw
+        Signing CA: ECDSA SHA256:XSQZtqvVwKSjEJM/HTfWPGdj5RmYM/h527DVt6d7qac (using ecdsa-sha2-nistp384)
+        Key ID: "expired-cert"
+        Serial: 18446744073709551615
+        Valid: from 2020-01-01T00:00:00 to 2021-01-01T00:00:00
+        Principals: 
+                carol
+        Critical Options: (none)
+        Extensions: 
+                permit-agent-forwarding
+                permit-pty

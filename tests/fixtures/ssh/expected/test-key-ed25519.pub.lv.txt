@@ -1,0 +1,12 @@
+256 SHA256:vuBxfQZn4L/eTpexxqMUCWoQzBtd3gJ32JRf4GkXptA test-ed25519@example.test (ED25519)
++--[ED25519 256]--+
+|      o....+=oo+ |
+|       +..+.+Eo.o|
+|       .o .+ o= o|
+|       .....o..o |
+|        Soo oo . |
+|       ... =  o +|
+|      o o . +..*.|
+|     . + . o.+o..|
+|      . .  .ooo  |
++----[SHA256]-----+

@@ -61,7 +61,8 @@ const SEND_SHORTCUT = isMacPlatform ? '⌘ Enter' : 'Ctrl + Enter'
 const PROTOCOLS = [
     { value: 'http', label: 'HTTP' },
     { value: 'ws', label: 'WebSocket' },
-    { value: 'sse', label: <>SSE<span className="sr-only"> (server-sent events)</span></>, title: 'Server-sent events' },
+    { value: 'sse', label: <>Stream<span className="sr-only"> (server-sent events, NDJSON)</span></>, title: 'Server-sent events and NDJSON streams' },
+    { value: 'graphql', label: 'GraphQL' },
 ]
 
 // Row ids only need to be unique among rows that are on screen together,

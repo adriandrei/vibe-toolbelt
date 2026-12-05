@@ -92,6 +92,9 @@ export const PasswordGenerator = lazy(() => import('./pages/PasswordGenerator'))
 export const HarViewer = lazy(() => import('./pages/HarViewer'));
 export const TimeZones = lazy(() => import('./pages/TimeZones'));
 export const Contrast = lazy(() => import('./pages/Contrast'));
+export const SqlPlayground = lazy(() => import('./pages/SqlPlayground'));
+export const SshKeys = lazy(() => import('./pages/SshKeys'));
+export const WhatsNew = lazy(() => import('./pages/WhatsNew'));
 export const NotFound = lazy(() => import('./pages/NotFound'));
 
 export const ROUTE_MAP = {
@@ -126,6 +129,7 @@ export const ROUTE_MAP = {
   '/markdown': Markdown,
   '/privacy': Privacy,
   '/terms': Terms,
+  '/whats-new': WhatsNew,
   '/regex': RegexTester,
   '/inspect': Inspector,
   '/qrcode': QrCode,
@@ -164,4 +168,6 @@ export const ROUTE_MAP = {
   '/har': HarViewer,
   '/timezones': TimeZones,
   '/contrast': Contrast,
+  '/sql': SqlPlayground,
+  '/ssh-keys': SshKeys,
 };

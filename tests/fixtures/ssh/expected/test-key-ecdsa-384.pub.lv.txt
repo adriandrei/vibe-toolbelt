@@ -1,0 +1,12 @@
+384 SHA256:0IfSn2ucV5D0o3BWOFtXgKyUdhva7vr39BTA+QQeFNI test-ecdsa-384 (ECDSA)
++---[ECDSA 384]---+
+|           ++B+.o|
+|       o .+.@E= .|
+|      o +oo==@oo |
+|       o oo=+o+. |
+|        S o.. .o |
+|         . o..  .|
+|          =..   o|
+|         . .. .o.|
+|          .o.. .o|
++----[SHA256]-----+

@@ -15,6 +15,18 @@ describe('fileKind', () => {
         ['session.har', '', 'har'],
         ['server.crt', '', 'cert'],
         ['request.csr', '', 'cert'],
+        ['shop.sqlite', '', 'sqlite'],
+        ['app.db', 'application/octet-stream', 'sqlite'],
+        ['export', 'application/vnd.sqlite3', 'sqlite'],
+        ['events.jsonl', '', 'jsonl'],
+        ['stream', 'application/x-ndjson', 'jsonl'],
+        ['id_ed25519.pub', '', 'ssh'],
+        ['id_rsa', '', 'ssh'],
+        ['id_ecdsa_sk', 'application/octet-stream', 'ssh'],
+        ['known_hosts', '', 'ssh'],
+        ['authorized_keys', 'text/plain', 'ssh'],
+        ['ssh_host_ed25519_key', '', 'ssh'],
+        ['C:\\Users\\me\\.ssh\\id_ed25519', '', 'ssh'],
         ['data.json', 'application/json', 'json'],
         ['config.yml', '', 'yaml'],
         ['Cargo.toml', '', 'toml'],
@@ -67,6 +79,13 @@ describe('sniffKind', () => {
         expect(sniffKind(new Uint8Array(Array.from({ length: 100 }, (_, i) => (i % 5 === 0 ? 1 : 65))))).toBe('binary')
     })
 
+    it('recognises a SQLite database by its header, whatever its name', () => {
+        const header = new Uint8Array(100)
+        header.set(enc('SQLite format 3\0'))
+        expect(sniffKind(header)).toBe('sqlite')
+        expect(sniffKind(enc('SQLite format 3 is a file format'))).toBe('text')
+    })
+
     it('tolerates a multi-byte character cut at the end of the sample', () => {
         const bytes = enc(`${'a'.repeat(20)}€`)
         expect(sniffKind(bytes.subarray(0, bytes.length - 1))).toBe('text')
@@ -83,10 +102,17 @@ describe('looksLikeHar', () => {
 
 describe('routesFor', () => {
     it('only routes to registered tools', () => {
-        const kinds = ['image', 'svg', 'pdf', 'video', 'audio', 'har', 'cert', 'json', 'yaml', 'toml', 'xml', 'csv', 'markdown', 'sql', 'html', 'css', 'scss', 'less', 'javascript', 'typescript', 'graphql', 'text', 'binary']
+        const kinds = ['image', 'svg', 'pdf', 'video', 'audio', 'har', 'cert', 'ssh', 'sqlite', 'jsonl', 'json', 'yaml', 'toml', 'xml', 'csv', 'markdown', 'sql', 'html', 'css', 'scss', 'less', 'javascript', 'typescript', 'graphql', 'text', 'binary']
         for (const kind of kinds) {
             for (const route of routesFor(kind)) expect(KNOWN_PATHS.has(route.tool), `${kind} → ${route.tool}`).toBe(true)
         }
+    })
+
+    it('offers the SQL Playground for tables and databases', () => {
+        expect(routesFor('sqlite')[0]).toEqual({ tool: '/sql', how: 'file' })
+        expect(routesFor('jsonl')[0]).toEqual({ tool: '/sql', how: 'file' })
+        expect(routesFor('csv').map(r => r.tool)).toEqual(['/csv-json', '/sql', '/privacy-scanner'])
+        expect(routesFor('json').map(r => r.tool)).toContain('/sql')
     })
 
     it('puts the best tool first, with its mode', () => {

@@ -34,8 +34,12 @@ function seed(page, entries) {
     }, entries);
 }
 
+// What the app stores, apart from its own housekeeping (the "What's new" entry
+// last seen, written again on the first load after everything is cleared)
 function stored(page) {
-    return page.evaluate(() => Object.fromEntries(Object.keys(localStorage).map((key) => [key, localStorage.getItem(key)])));
+    return page.evaluate(() => Object.fromEntries(Object.keys(localStorage)
+        .filter((key) => key !== 'pt-whats-new-seen')
+        .map((key) => [key, localStorage.getItem(key)])));
 }
 
 // Saved under its suggested name, as a browser would

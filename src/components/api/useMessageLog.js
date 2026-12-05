@@ -101,7 +101,7 @@ export function useMessageLog() {
 
 // ------------------------------------------------------------- entries ---
 // dir: 'in' | 'out' | 'system'
-// kind: 'text' | 'binary' | 'event' | 'comment' | 'system'
+// kind: 'text' | 'binary' | 'event' | 'line' | 'comment' | 'system'
 
 const searchText = (...parts) => parts.filter(Boolean).join('\n').slice(0, SEARCH_LIMIT).toLowerCase()
 
@@ -146,6 +146,22 @@ export function eventEntry({ type, data, lastEventId }) {
         preview: previewText(data),
         search: searchText(type, lastEventId, data),
         announce: `${type === 'message' ? 'Message' : `${type} event`}: ${previewText(data, 100) || 'no data'}`,
+    }
+}
+
+/** A line of an NDJSON / JSON Lines stream, from createNdjsonParser(). */
+export function lineEntry({ line, text, value, error }) {
+    return {
+        dir: 'in',
+        kind: 'line',
+        line,
+        text,
+        error,
+        size: utf8Length(text),
+        json: error === null && value !== null && typeof value === 'object',
+        preview: previewText(text),
+        search: searchText(text),
+        announce: `Line ${line}: ${previewText(text, 100)}`,
     }
 }
 

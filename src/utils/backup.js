@@ -53,7 +53,7 @@ export const STORAGE_GROUPS = [
     { id: 'api', label: 'API Tester', prefixes: ['api-'] },
     { id: 'formatters', label: 'Formatters', prefixes: ['vt-formatters-'] },
     { id: 'ai', label: 'AI assistant', keys: ['ai_model'], prefixes: ['ai-', 'ai_'] },
-    { id: 'tools', label: 'Other tools', prefixes: ['curl-', 'pwgen-', 'jwt-builder-', 'tz-', 'recipes-'] },
+    { id: 'tools', label: 'Other tools', prefixes: ['curl-', 'pwgen-', 'jwt-builder-', 'tz-', 'recipes-', 'ssh-keys-', 'sql-'] },
     { id: 'other', label: 'Other' },
 ]
 
@@ -64,15 +64,17 @@ const KEY_LABELS = {
     'pt-pinned-tool': 'Tool pinned in split view',
     'vibe-tools-favorites': 'Favourite tools',
     'vibe-tools-recents': 'Recently used tools',
+    'pt-whats-new-seen': 'Last “What’s new” seen',
     'api-history': 'History',
     'api-history-secrets': '“Keep secrets in history” setting',
     'api-collections': 'Saved requests',
     'api-envs': 'Environments',
     'api-active-env': 'Selected environment',
     'api-code-target': 'Language for generated code',
-    'api-protocol': 'Protocol (HTTP, WebSocket or SSE)',
+    'api-protocol': 'Protocol (HTTP, WebSocket, stream or GraphQL)',
     'api-ws-url': 'Last WebSocket URL',
-    'api-sse-url': 'Last event stream URL',
+    'api-sse-url': 'Last stream URL',
+    'api-graphql-url': 'Last GraphQL endpoint',
     'vt-formatters-prefs': 'Formatting options',
     ai_model: 'Chosen model',
     'curl-target': 'cURL Converter language',
@@ -81,6 +83,9 @@ const KEY_LABELS = {
     'tz-zones': 'Time Zones list',
     'tz-hour-cycle': 'Time Zones 12- or 24-hour clock',
     'recipes-saved': 'Saved recipes',
+    'sql-query': 'SQL Playground query',
+    'ssh-keys-tab': 'SSH Key Inspector mode',
+    'ssh-keys-generate': 'SSH key generator options',
     'recipes-current': 'Current recipe',
 }
 
@@ -106,13 +111,21 @@ export function groupKeys(keys) {
 
 // ---------------------------------------------------------------- reading
 
-/** Every key and value of a Storage (localStorage, sessionStorage or a stand-in). */
+// Bookkeeping the app writes for itself on a first visit (the newest "What's
+// new" entry seen, src/hooks/useWhatsNew.js). It isn't the user's data, so the
+// summary, backups and restore plans leave it out.
+export const HOUSEKEEPING_KEYS = ['pt-whats-new-seen']
+
+/**
+ * Every key and value of a Storage (localStorage, sessionStorage or a
+ * stand-in), apart from the app's housekeeping keys.
+ */
 export function readEntries(storage) {
     const entries = Object.create(null)
     if (!storage) return entries
     for (let i = 0; i < storage.length; i++) {
         const key = storage.key(i)
-        if (key === null) continue
+        if (key === null || HOUSEKEEPING_KEYS.includes(key)) continue
         const value = storage.getItem(key)
         if (value !== null) entries[key] = value
     }

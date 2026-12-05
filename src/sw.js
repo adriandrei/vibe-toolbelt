@@ -1,6 +1,8 @@
 // Service worker built by vite-plugin-pwa (strategies: 'injectManifest').
-// Behaves like the plugin's generated worker with registerType: 'autoUpdate',
-// plus the runtime caches below.
+// Behaves like the plugin's generated worker with registerType: 'prompt', plus
+// the runtime caches and share target below. A new version waits until the
+// page asks for it (the "Reload" button of src/components/UpdatePrompt.jsx)
+// or every tab of the app has closed.
 import { clientsClaim } from 'workbox-core'
 import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching'
 import { NavigationRoute, registerRoute } from 'workbox-routing'
@@ -8,7 +10,9 @@ import { CacheFirst, StaleWhileRevalidate } from 'workbox-strategies'
 import { ExpirationPlugin } from 'workbox-expiration'
 import { CacheableResponsePlugin } from 'workbox-cacheable-response'
 
-self.skipWaiting()
+self.addEventListener('message', (event) => {
+    if (event.data?.type === 'SKIP_WAITING') self.skipWaiting()
+})
 clientsClaim()
 
 precacheAndRoute(self.__WB_MANIFEST)
@@ -66,6 +70,20 @@ registerRoute(
 // Large tool-specific chunks left out of the precache (Faker, Monaco, the HEIC
 // decoder, PDF libraries, zxcvbn, the LLM worker) are kept here once a tool has
 // loaded them, along with the fonts.
+// WebAssembly that tools fetch on demand (the SQL Playground's SQLite, ~690 KB)
+// isn't precached; it's kept here once loaded. Its name carries a content
+// hash, so a cached copy never goes stale.
+registerRoute(
+    ({ url }) => url.origin === self.location.origin && url.pathname.startsWith('/assets/') && url.pathname.endsWith('.wasm'),
+    new CacheFirst({
+        cacheName: 'wasm-assets',
+        plugins: [
+            new ExpirationPlugin({ maxEntries: 10 }),
+            new CacheableResponsePlugin({ statuses: [200] }),
+        ],
+    })
+)
+
 registerRoute(
     ({ request, url }) => url.origin === self.location.origin &&
         ['script', 'worker', 'style', 'font'].includes(request.destination),

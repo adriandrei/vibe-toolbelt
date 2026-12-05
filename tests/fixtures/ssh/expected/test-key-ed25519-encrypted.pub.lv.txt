@@ -1,0 +1,12 @@
+256 SHA256:Mp/xVFKqZDanvWBX4lVR2usQCqfYOcKz8mrA+tK+W4s test encrypted ed25519 (ED25519)
++--[ED25519 256]--+
+|            . oo.|
+|           o . o |
+|        =.=.+.. .|
+|      .+oB=*. . .|
+|  .   o=S==. . . |
+|   o   =+B..  o  |
+|  o .o .o o    . |
+| o .o.+          |
+|  +E+o..         |
++----[SHA256]-----+

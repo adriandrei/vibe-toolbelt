@@ -4,6 +4,7 @@ import {
     BACKUP_VERSION,
     BackupError,
     DATA_NOTICE_KEY,
+    HOUSEKEEPING_KEYS,
     MAX_BACKUP_CHARS,
     MAX_BACKUP_ENTRIES,
     MAX_BACKUP_FILE_BYTES,
@@ -358,5 +359,20 @@ describe('notice after reload', () => {
         const failed = describeDataNotice({ type: 'cleared', models: { status: 'failed', message: 'Blocked' } })
         expect(failed.tone).toBe('warning')
         expect(failed.message).toMatch(/couldn’t be deleted \(Blocked\)/)
+    })
+})
+
+describe('housekeeping keys', () => {
+    it('are left out of what is read, backed up and planned for restore', () => {
+        const storage = {
+            data: { 'pt-theme': 'dark', 'pt-whats-new-seen': '"2026-12-05"' },
+            get length() { return Object.keys(this.data).length },
+            key(i) { return Object.keys(this.data)[i] ?? null },
+            getItem(k) { return Object.hasOwn(this.data, k) ? this.data[k] : null },
+        }
+        const entries = readEntries(storage)
+        expect(Object.keys(entries)).toEqual(['pt-theme'])
+        expect(HOUSEKEEPING_KEYS).toContain('pt-whats-new-seen')
+        expect(planRestore(entries, { 'pt-hue': '200' }, 'replace').removed).toEqual(['pt-theme'])
     })
 })

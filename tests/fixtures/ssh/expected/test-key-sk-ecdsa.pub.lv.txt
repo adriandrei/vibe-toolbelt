@@ -1,0 +1,12 @@
+256 SHA256:5lkX2EOXAQff9QHQEr0Ddq3rz7T6nv6DiFC/HKNpl6c test-sk-ecdsa (ECDSA-SK)
++-[ECDSA-SK 256]--+
+|           oO+*+.|
+|           B B.o+|
+|          o B + o|
+|         .   *   |
+|        S o . o  |
+|       + o = .   |
+|        + = B .. |
+|         = * +o.o|
+|        . .Eo.*O+|
++----[SHA256]-----+

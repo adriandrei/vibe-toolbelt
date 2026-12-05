@@ -1,0 +1,3 @@
+# SSH fixtures are compared byte for byte with what ssh-keygen prints (and some
+# are fed back to ssh-keygen), so check them out with LF line endings everywhere.
+* text eol=lf

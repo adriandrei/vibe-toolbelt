@@ -5,6 +5,7 @@ import { Loader2, Maximize2, Menu, PinOff, Search, Wand2 } from 'lucide-react'
 import Sidebar from './Sidebar'
 import SmartPaste from './SmartPaste'
 import SmartDrop from './SmartDrop'
+import UpdatePrompt from './UpdatePrompt'
 import CommandPalette from './CommandPalette'
 import PrivacyBadge from './PrivacyBadge'
 import AIStatusBadge from './AIStatusBadge'
@@ -154,6 +155,8 @@ export default function Layout() {
                 <SmartPaste />
                 {/* Files dropped anywhere (also keeps them from replacing the app), "Open with" and shares */}
                 <SmartDrop />
+                {/* Registers the service worker; offers to reload when an update is ready */}
+                <UpdatePrompt />
                 <AIAssistant />
 
                 <div className={`app-main-column ${isDesktop ? 'desktop-sidebar-open' : ''}`}>

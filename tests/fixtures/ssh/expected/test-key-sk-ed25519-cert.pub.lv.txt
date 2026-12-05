@@ -1,0 +1,12 @@
+256 SHA256:ghsMsnZQ5YAwLkH/6Gw8iqr7HWTMEJnZvTxSMjS5d0I test-sk-ed25519 (ED25519-SK-CERT)
++[ED25519-SK-CERT-+
+|*.oO++           |
+|.+*.B.E          |
+|ooo. O .         |
+|.o.*=.* .        |
+|.. oO+.+S        |
+|. =o o .         |
+|   *o            |
+|. o...           |
+|B+. .            |
++----[SHA256]-----+

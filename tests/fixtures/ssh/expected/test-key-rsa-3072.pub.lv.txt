@@ -1,0 +1,12 @@
+3072 SHA256:5oZmnrOF7LFcQp2qtcyfBQn2odW1M/cI2soSG1/M7pw test rsa 3072 with spaces (RSA)
++---[RSA 3072]----+
+|            .    |
+|         . . .   |
+|      o o . = .  |
+|     . * + = = o |
+|      o S . = . .|
+|     o * B +     |
+|      @ B = .    |
+|     @.X + o .   |
+|    . @+o   E    |
++----[SHA256]-----+

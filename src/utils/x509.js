@@ -1433,7 +1433,7 @@ export const SUPPORTED_PEM_LABELS = Object.keys(LABEL_KINDS)
 
 const UNSUPPORTED_LABELS = {
     'X509 CRL': 'Certificate revocation lists (CRLs) aren’t supported.',
-    'OPENSSH PRIVATE KEY': 'OpenSSH private keys use their own format, which this tool doesn’t decode.',
+    'OPENSSH PRIVATE KEY': 'OpenSSH private keys use their own format: open it in the SSH Key Inspector (SSH Keys in the Security tools).',
     'DH PARAMETERS': 'Diffie-Hellman parameters aren’t supported.',
     'X9.42 DH PARAMETERS': 'Diffie-Hellman parameters aren’t supported.',
     'PGP PUBLIC KEY BLOCK': 'OpenPGP keys aren’t X.509 and can’t be decoded here.',
@@ -1714,7 +1714,7 @@ export function inspect(input) {
     const trimmed = text.trim()
     if (!trimmed) return { items, errors }
     if (OPENSSH_PUBLIC.test(trimmed)) {
-        errors.push({ source: 'Input', label: null, message: 'This is an OpenSSH public key, which isn’t X.509. Convert it to PEM first, e.g. ssh-keygen -e -m PKCS8 -f key.pub' })
+        errors.push({ source: 'Input', label: null, message: 'This is an OpenSSH public key, which isn’t X.509. The SSH Key Inspector (SSH Keys in the Security tools) shows its fingerprint and converts it to PEM.' })
         return { items, errors }
     }
     const attempts = []

@@ -1,0 +1,12 @@
+1024 SHA256:MghLZm1o0E7RTT6kWvOKWCdRKVGOz91dGaaM4/edL0M test-dsa (DSA)
++---[DSA 1024]----+
+|..o=o+o     o    |
+| .+*o+.  o o o   |
+| oX.B o o o o    |
+| =.X = + o .     |
+|  = = = S o      |
+| o + . o . . .E. |
+|. . .       ..o  |
+|              o. |
+|               o.|
++----[SHA256]-----+

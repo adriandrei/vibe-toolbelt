@@ -388,3 +388,313 @@
     border-color: var(--border-hover);
     box-shadow: var(--shadow-md);
 }
+
+/* ---------- Stream request (round 2) ---------- */
+.api-rt-method {
+    width: auto;
+    flex: 0 0 auto;
+    padding: 0.6rem 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.api-rt-column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    min-width: 0;
+}
+
+/* The "set" dot in a tab label, as on the HTTP side */
+.api-rt-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* A toggle button in a toolbar, such as Joined text */
+.api-rt-log-tools .btn[aria-pressed="true"] {
+    background: var(--primary-glow);
+    color: var(--primary-text);
+    box-shadow: inset 0 0 0 1px var(--primary-border);
+}
+
+.api-rt-join-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: var(--space-sm);
+    align-items: start;
+}
+
+.api-rt-joined {
+    margin: 0;
+    max-height: 320px;
+    white-space: pre-wrap;
+}
+
+/* ---------- WebSocket close options ---------- */
+.api-rt-close-fields {
+    display: grid;
+    grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr);
+    gap: var(--space-sm);
+    align-items: start;
+}
+
+[data-pane-size="sm"] .api-rt-close-fields {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* ---------- GraphQL ---------- */
+.api-rt-waiting {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-xl);
+    color: var(--text-muted);
+}
+
+.api-rt-waiting > svg {
+    color: var(--primary-text);
+}
+
+/* Long data scrolls here; focusable, so it can be scrolled with the keyboard */
+.api-rt-scroll {
+    max-height: 520px;
+    overflow: auto;
+    border-radius: var(--radius-md);
+    min-width: 0;
+}
+
+.api-rt-headers {
+    padding: 0;
+    font-family: var(--font-family);
+}
+
+.api-rt-headers > div {
+    display: grid;
+    grid-template-columns: minmax(8rem, 30%) minmax(0, 1fr);
+    gap: var(--space-sm);
+    padding: 0.45rem var(--space-md);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+}
+
+.api-rt-headers > div:last-child {
+    border-bottom: none;
+}
+
+.api-rt-headers dt {
+    color: var(--primary-text);
+    overflow-wrap: anywhere;
+}
+
+.api-rt-headers dd {
+    color: var(--text-code);
+    overflow-wrap: anywhere;
+}
+
+.api-rt-gql-errors {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.api-rt-gql-errors-title {
+    color: var(--danger);
+}
+
+.api-rt-gql-error-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.api-rt-gql-error {
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--danger-border);
+    border-radius: var(--radius-md);
+    background: var(--danger-bg);
+    min-width: 0;
+}
+
+.api-rt-gql-message {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.api-rt-gql-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: var(--space-xs);
+    font-size: 0.85rem;
+}
+
+.api-rt-gql-meta > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-sm);
+    min-width: 0;
+}
+
+.api-rt-gql-meta dt {
+    color: var(--text-muted);
+    min-width: 5.5rem;
+}
+
+.api-rt-gql-meta dd {
+    flex: 1 1 12rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.api-rt-gql-location {
+    padding: 0.1rem 0.4rem;
+    color: var(--text-main);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.api-rt-gql-extensions {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 0.8rem;
+}
+
+/* ---------- Schema explorer ---------- */
+.api-rt-schema-search {
+    flex: 1 1 14rem;
+}
+
+.api-rt-types {
+    list-style: none;
+    max-height: min(70vh, 640px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-inset);
+}
+
+.api-rt-type {
+    border-bottom: 1px solid var(--border);
+}
+
+.api-rt-type:last-child {
+    border-bottom: none;
+}
+
+.api-rt-type-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem var(--space-sm);
+    width: 100%;
+    padding: 0.45rem var(--space-sm);
+    text-align: left;
+    font-size: 0.85rem;
+    color: var(--text-main);
+    border-radius: var(--radius-sm);
+}
+
+.api-rt-type-head:hover {
+    box-shadow: inset 3px 0 0 var(--border-strong);
+}
+
+.api-rt-type-head[aria-expanded="true"] {
+    box-shadow: inset 3px 0 0 var(--primary);
+}
+
+.api-rt-type-head:focus-visible {
+    outline-offset: -2px;
+}
+
+.api-rt-type-name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.api-rt-type-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: 0 var(--space-sm) var(--space-sm) var(--space-lg);
+    min-width: 0;
+}
+
+.api-rt-fields {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.api-rt-field {
+    min-width: 0;
+}
+
+.api-rt-field-sig {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.35rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+}
+
+.api-rt-sig {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.api-rt-field-name {
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+button.api-rt-field-name,
+.api-rt-type-link {
+    padding: 0 0.15rem;
+    border-radius: 4px;
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 2px;
+}
+
+button.api-rt-field-name {
+    color: var(--primary-text);
+}
+
+.api-rt-type-link {
+    color: var(--text-code);
+}
+
+button.api-rt-field-name:hover,
+.api-rt-type-link:hover {
+    background: var(--primary-glow);
+    text-decoration-color: currentColor;
+}
+
+.api-rt-args {
+    color: var(--text-muted);
+    min-width: 0;
+}
+
+.api-rt-desc {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+}
+
+.api-rt-arg-list {
+    padding-left: 1.1rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}

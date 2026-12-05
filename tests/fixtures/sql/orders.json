@@ -1,0 +1,7 @@
+[
+  { "order_id": 1001, "customer_id": 1, "amount": 250.0, "paid": true, "shipping": { "city": "London", "express": true }, "items": [{ "sku": "A1", "qty": 2 }, { "sku": "B7", "qty": 1 }] },
+  { "order_id": 1002, "customer_id": 3, "amount": 99.5, "paid": false, "shipping": { "city": "New York", "express": false }, "items": [{ "sku": "C3", "qty": 5 }] },
+  { "order_id": 1003, "customer_id": 1, "amount": 12.25, "paid": true, "shipping": { "city": "Paris", "express": false }, "items": [] },
+  { "order_id": 1004, "customer_id": 4, "amount": 300, "paid": true, "shipping": null, "items": [{ "sku": "A1", "qty": 1 }], "coupon": "SPRING" },
+  { "order_id": 1005, "customer_id": 2, "amount": 45.75, "paid": false, "shipping": { "city": "Manchester", "express": true }, "items": [{ "sku": "D9", "qty": 3 }] }
+]

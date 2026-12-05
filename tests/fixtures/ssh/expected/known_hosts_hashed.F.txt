@@ -1,0 +1,39 @@
+## git.example.test
+# Host git.example.test found: line 2 
+|1|uk/Dy340xD+bgECVTEQrj2pP6Ug=|JIGaALMbbxaWZmILFWzmIbyjYWw= ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJu+ef20fjFzXgf9aFmBXrfXlWBFUV704BmU/dw+I+Rh
+# Host git.example.test found: line 6 CA
+@cert-authority *.example.test ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDJZcSMMAeEjtVH2YCr1477o0kGrw3KxHtS5/E/tfsDU
+## 192.0.2.10
+# Host 192.0.2.10 found: line 3 
+|1|5es0fmCo88NkZxm3qRbmXJVU72c=|ROgP57jHCNdx4xqQmTem5k1RNZc= ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJu+ef20fjFzXgf9aFmBXrfXlWBFUV704BmU/dw+I+Rh
+## [ssh.example.test]:2222
+# Host [ssh.example.test]:2222 found: line 4 
+|1|+l3VCVF02G99dJPiytPpf9btNkk=|ZghAyjPlrk0kIfR3kIYsok3tyk4= ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBJQgEhSeu4mG9MdtF8tYNh1xHkrMLnMISdH/ZqLShLEMuUxoHskdldhDFYA9Ews2hbPogXyyPNasfPf2v8uX97k=
+## ssh.example.test
+# Host ssh.example.test found: line 6 CA
+@cert-authority *.example.test ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDJZcSMMAeEjtVH2YCr1477o0kGrw3KxHtS5/E/tfsDU
+## a.wild.example.test
+# Host a.wild.example.test found: line 5 
+*.wild.example.test,!bad.wild.example.test ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDagU+CEKzhtbET9vUBVx2D6GZJ6AkCZe7b8PxUSvuBCfttHO3kW/E75aQ5QdALKGUCnNZwcED5JURY2xYml0BSDKJ0zvlIjY3opXUL8o2l/da+mJUSqYp0yQIMWhaHK9En0FFYKCKWmQGsf69eSQwlB6HviIoDiE9XVJ2DzNuK186A+H3GB6YqUQPVTPeMK34K5gUjJW/7XSKiqNzNdr5pAVaKFjiEMO3XN6ZrGeJuVHCdz5SmDevem55fBg1WViA84Q9BhqZZBHuPNHEm5kxkZu4FjZMJyoUgXJcwu9j8Vh2hogoJfxx2b+nD3LIe8hIM54yvnjPjdNCTQdgzzNQ8yLV7Rnxwe5MhEn6AVIjW3zfJaJxDdUAv5L5h8Aox30ixhMif9sbHGj9MWDMkxwFRLwaoXR7alHRQNB5DimZ1eZQKDaNZQEJTNjCBhFWVJ6A6csBQZ5tcTsmsVkRZCS9YM+GUye4oSYgtDDYwTHTDy89L8EcJiiMMd56id8wZLcM= wildcard with a comment
+# Host a.wild.example.test found: line 6 CA
+@cert-authority *.example.test ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDJZcSMMAeEjtVH2YCr1477o0kGrw3KxHtS5/E/tfsDU
+## bad.wild.example.test
+# Host bad.wild.example.test found: line 6 CA
+@cert-authority *.example.test ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDJZcSMMAeEjtVH2YCr1477o0kGrw3KxHtS5/E/tfsDU
+## revoked.example.test
+# Host revoked.example.test found: line 6 CA
+@cert-authority *.example.test ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDJZcSMMAeEjtVH2YCr1477o0kGrw3KxHtS5/E/tfsDU
+# Host revoked.example.test found: line 7 REVOKED
+@revoked revoked.example.test ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBOF8U827UkE3BJA7BRl2hzoyri8p2e7YbqivobX4/Nf81P0U3utlPhwH/E9F8uK+1ekQKTzKaDfAgzLm+dHpCvA4PR0eVpXTPhQxwP9sSYiJF30+smaIXOiHMydZSomPPg==
+## other.example.test
+# Host other.example.test found: line 6 CA
+@cert-authority *.example.test ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDJZcSMMAeEjtVH2YCr1477o0kGrw3KxHtS5/E/tfsDU
+## mixed.case.example.test
+# Host mixed.case.example.test found: line 6 CA
+@cert-authority *.example.test ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDJZcSMMAeEjtVH2YCr1477o0kGrw3KxHtS5/E/tfsDU
+# Host mixed.case.example.test found: line 8 
+|1|lBwV6tkmOgDHIUzgbAaSPRxRl6s=|Zj9Ky+7wdMhbBeQFQIFYVbpYX1U= ecdsa-sha2-nistp521 AAAAE2VjZHNhLXNoYTItbmlzdHA1MjEAAAAIbmlzdHA1MjEAAACFBAF7J8ZkYTW9+k+M0qTtpArO09NGUXT2D3bA6bv6TWWqZTlLHGKpJCRHYXSFCKfzYe2dlC9zHKBJIRPaP5MzTQYDvwBRNl4pMNcvz3/6gb5Bd/lHrU4KnjOKVHyj3LUsiZW95iRX+52BISb6MleLEH2yG7c7rVQJVVWp6jSy/7tD7ZQToQ==
+## Mixed.Case.Example.Test
+# Host Mixed.Case.Example.Test found: line 6 CA
+@cert-authority *.example.test ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDJZcSMMAeEjtVH2YCr1477o0kGrw3KxHtS5/E/tfsDU
+## nothing.test
