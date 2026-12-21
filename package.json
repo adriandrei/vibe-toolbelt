@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "playwright test",
+    "test:quick": "playwright test smoke app_shell ui_kit functional json_tools security text web --reporter=list",
     "test:unit": "vitest run",
     "notices": "node scripts/generate-notices.js"
   },

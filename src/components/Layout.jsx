@@ -1,7 +1,8 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Outlet, useBlocker, useLocation } from 'react-router-dom'
 import { MotionConfig } from 'framer-motion'
-import { Loader2, Maximize2, Menu, PinOff, Search, Wand2 } from 'lucide-react'
+import { Loader2, Maximize2, Menu, PinOff, Search } from 'lucide-react'
+import BrandMark from './BrandMark'
 import Sidebar from './Sidebar'
 import SmartPaste from './SmartPaste'
 import SmartDrop from './SmartDrop'
@@ -172,9 +173,9 @@ export default function Layout() {
                                 >
                                     <Menu size={20} aria-hidden="true" />
                                 </button>
-                                <Link to="/" className="app-header-brand" aria-label={`${BRAND.name} home`}>
-                                    <Wand2 size={20} aria-hidden="true" style={{ color: 'var(--primary-text)', flexShrink: 0 }} />
-                                    <span className="text-gradient hide-sm">{BRAND.name}</span>
+                                <Link to="/" className="brand" aria-label={`${BRAND.name} home`}>
+                                    <BrandMark />
+                                    <span className="hide-sm">{BRAND.name}</span>
                                 </Link>
                             </>
                         )}

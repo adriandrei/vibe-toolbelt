@@ -66,11 +66,9 @@ export default function Privacy() {
             <PageHeader
                 icon={Shield}
                 title="Privacy Policy"
+                actions={<span className="field-hint" style={{ marginTop: 0 }}>Last updated <time dateTime={LAST_UPDATED}>{LAST_UPDATED_LABEL}</time></span>}
                 subtitle={`What ${BRAND.name} keeps on your device, and what it sends over the network.`}
             />
-            <p style={{ textAlign: 'center', fontSize: '0.85rem', color: 'var(--text-dim)', marginTop: 'calc(-1 * var(--space-sm))' }}>
-                Last updated <time dateTime={LAST_UPDATED}>{LAST_UPDATED_LABEL}</time>
-            </p>
 
             <article className="card" style={S.article}>
                 <section style={S.section} aria-labelledby="privacy-summary">

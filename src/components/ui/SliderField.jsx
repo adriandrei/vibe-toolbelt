@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { rangeFill } from '../../utils/range'
 
 /**
  * Labelled range slider with its current value, and an optional number input.
@@ -46,6 +47,7 @@ export default function SliderField({
                     value={value}
                     disabled={disabled}
                     aria-valuetext={display}
+                    style={rangeFill(value, min, max)}
                     onChange={(e) => onChange(clamp(Number(e.target.value)))}
                 />
                 {showInput && (

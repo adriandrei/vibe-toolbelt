@@ -184,8 +184,8 @@ export default defineConfig({
         name: BRAND.name,
         short_name: BRAND.shortName,
         description: BRAND.description,
-        theme_color: '#110f18',
-        background_color: '#110f18',
+        theme_color: '#100f14',
+        background_color: '#100f14',
         display: 'standalone',
         start_url: '/',
         icons: [

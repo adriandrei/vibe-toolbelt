@@ -48,16 +48,129 @@
     min-width: 0;
 }
 
-.app-header-brand {
+/* Logo and name (sidebar, and the header on small screens) */
+.brand {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-weight: 700;
-    font-size: 1.05rem;
-    white-space: nowrap;
+    gap: 0.6rem;
     min-width: 0;
+    font-size: 1.05rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+    border-radius: var(--radius-sm);
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar-top {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.875rem var(--space-md) 0.75rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.sidebar-nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--space-sm) 0.625rem var(--space-md);
+}
+
+.sidebar-group {
+    margin-bottom: 0.75rem;
+}
+
+.sidebar-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    width: 100%;
+    min-height: 2rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-md);
+    color: var(--text-dim);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: left;
+}
+
+button.sidebar-heading:hover {
+    color: var(--text-main);
+}
+
+.nav-item-wrapper {
+    position: relative;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.125rem;
+    margin: 1px 0;
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-md);
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-link > svg {
+    flex-shrink: 0;
+    color: var(--text-dim);
+}
+
+.sidebar-link-label {
+    flex: 1;
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nav-item-wrapper:hover .sidebar-link {
+    background: var(--bg-hover);
+    color: var(--text-main);
+}
+
+.sidebar-link.active,
+.nav-item-wrapper:hover .sidebar-link.active {
+    background: var(--primary-glow);
+    color: var(--primary-text);
+    font-weight: 600;
+}
+
+.sidebar-link.active > svg {
+    color: inherit;
+}
+
+.nav-item-actions {
+    position: absolute;
+    top: 50%;
+    right: 4px;
+    display: flex;
+    transform: translateY(-50%);
+}
+
+/* The name has the whole row until the pin and star buttons need the space */
+.nav-item-wrapper:hover .sidebar-link,
+.nav-item-wrapper:focus-within .sidebar-link,
+.nav-item-wrapper:has(.fav-btn.active) .sidebar-link {
+    padding-right: 3.75rem;
+}
+
+.nav-item-wrapper:hover .badge-new,
+.nav-item-wrapper:focus-within .badge-new,
+.nav-item-wrapper:has(.fav-btn.active) .badge-new {
+    display: none;
+}
+
+/* Touch screens: roomier rows, and the buttons are always there */
+@media (hover: none) {
+    .sidebar-link {
+        min-height: 2.5rem;
+        padding-right: 2.5rem;
+    }
 }
 
 .app-header-actions {
@@ -79,18 +192,21 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    height: 32px;
-    padding: 0 8px 0 10px;
-    border-radius: var(--radius-full);
-    border: 1px solid var(--border);
-    background: var(--bg-subtle);
+    height: 2.125rem;
+    padding: 0 0.4rem 0 0.65rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-field);
+    background: var(--bg-input);
     color: var(--text-muted);
-    font-size: 0.8rem;
-    font-weight: 500;
+    font-size: 0.8125rem;
+}
+
+.header-search .kbd {
+    margin-left: 1.5rem;
 }
 
 .header-search:hover {
-    background: var(--bg-hover);
+    border-color: var(--border-strong);
     color: var(--text-main);
 }
 
@@ -174,7 +290,7 @@
 /* ---------- Small screens ---------- */
 @media (max-width: 639.98px) {
     .app-header {
-        padding: 0 var(--space-sm);
+        padding: 0 0.75rem 0 var(--space-xs);
         gap: 4px;
     }
 
@@ -187,7 +303,7 @@
     }
 
     .pane {
-        padding: var(--space-md) var(--space-sm) var(--space-xl);
+        padding: var(--space-md) 0.75rem var(--space-xl);
     }
 }
 

@@ -120,7 +120,6 @@ function PaletteDialog({ onClose }) {
                 inset: 0,
                 zIndex: 100,
                 background: 'var(--overlay)',
-                backdropFilter: 'blur(6px)',
                 display: 'flex',
                 alignItems: 'flex-start',
                 justifyContent: 'center',
@@ -142,8 +141,8 @@ function PaletteDialog({ onClose }) {
                     display: 'flex',
                     flexDirection: 'column',
                     overflow: 'hidden',
-                    borderRadius: 16,
-                    border: '1px solid var(--primary-border)',
+                    borderRadius: 'var(--radius-xl)',
+                    border: '1px solid var(--border-hover)',
                     background: 'var(--bg-elevated)',
                     boxShadow: 'var(--shadow-lg)',
                 }}
@@ -207,7 +206,7 @@ function PaletteDialog({ onClose }) {
                                     alignItems: 'center',
                                     gap: 12,
                                     padding: '10px 12px',
-                                    borderRadius: 10,
+                                    borderRadius: 'var(--radius-md)',
                                     cursor: 'pointer',
                                     background: active ? (item.kind === 'smart' ? 'var(--primary)' : 'var(--primary-glow)') : 'transparent',
                                     color: active && item.kind === 'smart' ? 'var(--on-primary)' : 'var(--text-main)',
@@ -221,7 +220,7 @@ function PaletteDialog({ onClose }) {
                                         {sub}
                                     </div>
                                 </div>
-                                {item.kind === 'tool' && <span style={{ fontSize: '0.7rem', color: item.recent || isNewTool(item.tool) ? 'var(--primary-text)' : 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>{item.recent ? 'Recent' : isNewTool(item.tool) ? 'New' : item.tool.category}</span>}
+                                {item.kind === 'tool' && <span style={{ fontSize: '0.75rem', color: item.recent || isNewTool(item.tool) ? 'var(--primary-text)' : 'var(--text-dim)', whiteSpace: 'nowrap' }}>{item.recent ? 'Recent' : isNewTool(item.tool) ? 'New' : item.tool.category}</span>}
                                 {active && (item.kind === 'smart' ? <ArrowRight size={16} aria-hidden="true" /> : <CornerDownLeft size={16} aria-hidden="true" style={{ color: 'var(--text-dim)' }} />)}
                             </div>
                         )

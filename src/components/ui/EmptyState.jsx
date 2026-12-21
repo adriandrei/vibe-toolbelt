@@ -2,9 +2,9 @@
 export default function EmptyState({ icon: Icon, title, children, className = '', style }) {
     return (
         <div className={`empty-state ${className}`} style={style}>
-            {Icon && <Icon size={36} aria-hidden="true" style={{ opacity: 0.6 }} />}
+            {Icon && <span className="empty-state-icon" aria-hidden="true"><Icon size={22} /></span>}
             {title && <div className="empty-state-title">{title}</div>}
-            {children && <div style={{ fontSize: '0.9rem', maxWidth: '50ch' }}>{children}</div>}
+            {children && <div className="empty-state-body">{children}</div>}
         </div>
     )
 }

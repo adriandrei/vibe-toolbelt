@@ -245,6 +245,24 @@ test.describe('Code Formatters: Prettier languages', () => {
         await expect.poll(() => output(page)).toBe('a{b:c}');
     });
 
+    test('fast typing loses no characters', async ({ page }) => {
+        await pickLanguage(page, 'typescript');
+        await expect(page.locator('.monaco-editor').first()).toBeVisible();
+        // One key per task, so keys also land between a React render and its effects.
+        // That's where a controlled editor can be reset to an older value.
+        const text = 'let total: number = 1; '.repeat(12);
+        await page.evaluate(async (value) => {
+            const editor = window.monaco.editor.getEditors()[0];
+            editor.focus();
+            const { port1, port2 } = new MessageChannel();
+            for (const key of value) {
+                editor.trigger('keyboard', 'type', { text: key });
+                await new Promise((resolve) => { port1.onmessage = resolve; port2.postMessage(0); });
+            }
+        }, text);
+        await expect.poll(() => page.evaluate(() => window.monaco.editor.getModels()[0].getValue())).toBe(text);
+    });
+
     test('switching languages keeps the editor responsive and highlighted', async ({ page }) => {
         const all = ['json', 'yaml', 'xml', 'html', 'markdown', 'css', 'scss', 'less', 'javascript', 'typescript', 'sql', 'graphql'];
         await expect(options(page).getByLabel('Language').locator('option')).toHaveCount(all.length);

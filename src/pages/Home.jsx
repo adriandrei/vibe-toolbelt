@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { motion as Motion } from 'framer-motion'
 import { ArrowRight, History, Search, ShieldCheck, Sparkles, Star, WifiOff, X, Zap } from 'lucide-react'
 import SEO from '../components/SEO'
-import PageHeader from '../components/ui/PageHeader'
+import BrandMark from '../components/BrandMark'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useFavorites } from '../hooks/useFavorites'
 import { useRecents } from '../hooks/useRecents'
@@ -35,34 +35,30 @@ const MODEL_CHIPS = MODELS.map(model => ({ id: model.id, name: model.label.repla
 
 // Page-scoped styles: hover and focus states can't be inline
 const HOME_CSS = `
-.home-hero { position: relative; isolation: isolate; padding: var(--space-xl) 0 var(--space-sm); }
-.home-hero::before {
-    content: ''; position: absolute; z-index: -1; inset: -15% 8% 0; pointer-events: none;
-    background: radial-gradient(closest-side, var(--primary-glow), transparent);
-}
-.home-hero .page-title { font-size: clamp(2.25rem, 2.2vw + 1.6rem, 3.75rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
-.home-hero .page-subtitle { font-size: 1.05rem; line-height: 1.6; max-width: 58ch; color: var(--text-muted); }
-.home-hero .page-header-actions { justify-content: center; margin-top: var(--space-md); width: 100%; }
-.home-hero-actions { display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); width: 100%; }
+.home-hero { display: grid; gap: var(--space-md); padding-top: var(--space-md); }
+.home-hero-title { display: flex; align-items: center; gap: 0.875rem; }
+.home-hero .page-title { font-size: clamp(1.75rem, 1.2vw + 1.3rem, 2.25rem); font-weight: 700; letter-spacing: -0.028em; line-height: 1.15; }
+.home-hero .page-subtitle { font-size: 1.05rem; line-height: 1.55; max-width: 62ch; }
+.home-hero-actions { display: grid; gap: var(--space-sm); margin-top: var(--space-xs); }
 .home-search {
-    display: inline-flex; align-items: center; gap: 0.75rem; width: min(100%, 24rem);
-    padding: 0.8rem 0.9rem 0.8rem 1.1rem; border-radius: var(--radius-full);
-    border: 1px solid var(--border-hover); background: var(--bg-panel); color: var(--text-muted);
-    font-size: 1rem; box-shadow: var(--shadow-md);
+    display: flex; align-items: center; gap: 0.75rem; width: min(100%, 36rem);
+    padding: 0.75rem 0.75rem 0.75rem 0.95rem; border-radius: var(--radius-lg);
+    border: 1px solid var(--border-field); background: var(--bg-input); color: var(--text-muted);
+    font-size: 1rem;
     transition: border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
 }
-.home-search:hover { border-color: var(--primary-border); color: var(--text-main); box-shadow: var(--shadow-md), 0 0 0 4px var(--primary-glow); }
+.home-search:hover { border-color: var(--primary); color: var(--text-main); box-shadow: 0 0 0 3px var(--primary-glow); }
 .home-search-label { flex: 1; text-align: left; }
-.home-hint { font-size: 0.85rem; color: var(--text-dim); max-width: 46ch; }
+.home-hint { font-size: 0.85rem; color: var(--text-dim); }
 @media (hover: none) { .home-hint, .home-search .kbd { display: none; } }
 
 .home-section-title {
     display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap;
-    font-size: 1.15rem; font-weight: 700; color: var(--text-main);
-    margin-bottom: var(--space-md); scroll-margin-top: calc(var(--header-height) + var(--space-md));
+    font-size: 1.05rem; font-weight: 650; letter-spacing: -0.01em; color: var(--text-main);
+    margin-bottom: 0.75rem; scroll-margin-top: calc(var(--header-height) + var(--space-md));
 }
 .home-section-title:focus { outline: none; }
-.home-section-title > svg { color: var(--primary-text); flex-shrink: 0; }
+.home-section-title > svg { color: var(--text-dim); flex-shrink: 0; }
 .home-count { font-size: 0.8rem; font-weight: 500; color: var(--text-dim); }
 
 .home-features { container-type: inline-size; }
@@ -70,13 +66,8 @@ const HOME_CSS = `
 @container (min-width: 36rem) { .home-features-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @container (min-width: 62rem) { .home-features-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .home-feature { display: flex; flex-direction: column; gap: var(--space-sm); height: 100%; }
-.home-feature h3 { font-size: 1.05rem; font-weight: 700; color: var(--text-main); }
-.home-feature p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.6; }
-.home-feature-icon {
-    display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem;
-    border-radius: var(--radius-md); background: var(--primary-glow); color: var(--primary-text);
-}
-.home-feature.is-accent { border-color: var(--primary-border); background: color-mix(in srgb, var(--primary) 9%, var(--bg-panel)); }
+.home-feature h3 { font-size: 0.95rem; font-weight: 650; color: var(--text-main); }
+.home-feature p { font-size: 0.875rem; color: var(--text-muted); line-height: 1.55; }
 .home-feature-footer { margin-top: auto; display: flex; flex-wrap: wrap; gap: var(--space-xs); align-items: center; }
 .home-link { color: var(--primary-text); font-size: 0.875rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .home-link:hover { text-decoration-thickness: 2px; }
@@ -84,35 +75,27 @@ const HOME_CSS = `
 .home-jump { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
 
 .home-tool-card {
-    display: flex; align-items: flex-start; gap: 0.85rem; height: 100%;
-    padding: 0.9rem 1rem; border-radius: var(--radius-lg);
+    position: relative; display: flex; align-items: flex-start; gap: 0.85rem; height: 100%;
+    padding: 0.875rem; border-radius: var(--radius-lg);
     background: var(--bg-panel); border: 1px solid var(--border); color: var(--text-main);
-    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
 }
-.home-tool-card:hover, .home-tool-card:focus-visible { border-color: var(--primary-border); box-shadow: var(--shadow-md); transform: translateY(-2px); }
-.home-tool-icon {
-    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-    width: 2.4rem; height: 2.4rem; border-radius: var(--radius-md);
-    background: var(--primary-glow); color: var(--primary-text);
-}
+.home-tool-card:hover, .home-tool-card:focus-visible { border-color: var(--primary-border); background: var(--bg-card); }
 .home-tool-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
-.home-tool-name { font-weight: 600; font-size: 0.95rem; line-height: 1.3; }
-.home-tool-desc { font-size: 0.82rem; line-height: 1.45; color: var(--text-muted); }
+.home-tool-name { padding-right: 1.25rem; font-weight: 600; font-size: 0.95rem; line-height: 1.3; }
+.home-tool-desc { font-size: 0.8125rem; line-height: 1.45; color: var(--text-muted); }
 .home-tool-arrow {
-    align-self: center; flex-shrink: 0; color: var(--primary-text);
+    position: absolute; top: 0.95rem; right: 0.875rem; color: var(--primary-text);
     opacity: 0; transform: translateX(-4px); transition: opacity 0.15s ease, transform 0.15s ease;
 }
 .home-tool-card:hover .home-tool-arrow, .home-tool-card:focus-visible .home-tool-arrow { opacity: 1; transform: none; }
 @media (hover: none) { .home-tool-arrow { opacity: 0.6; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .home-tool-card:hover, .home-tool-card:focus-visible { transform: none; } }
 
 .home-cta {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-lg);
-    border-color: var(--primary-border);
-    background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 10%, var(--bg-panel)), color-mix(in srgb, var(--accent) 8%, var(--bg-panel)));
 }
-.home-cta h2 { font-size: 1.25rem; font-weight: 700; color: var(--text-main); margin-bottom: var(--space-xs); }
-.home-cta p { color: var(--text-muted); max-width: 52ch; }
+.home-cta h2 { font-size: 1.05rem; font-weight: 650; color: var(--text-main); margin-bottom: var(--space-xs); }
+.home-cta p { color: var(--text-muted); font-size: 0.925rem; max-width: 60ch; }
 .home-cta-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 
 .home-footer {
@@ -133,7 +116,7 @@ function ToolCard({ tool }) {
     const Icon = tool.icon
     return (
         <Link to={tool.path} className="home-tool-card">
-            <span className="home-tool-icon" aria-hidden="true"><Icon size={20} /></span>
+            <span className="icon-tile" aria-hidden="true"><Icon size={18} /></span>
             <span className="home-tool-text">
                 <span className="home-tool-name">
                     {tool.label}
@@ -204,7 +187,6 @@ const FEATURES = [
         id: 'ai',
         icon: Sparkles,
         title: 'On-device AI',
-        accent: true,
         text: 'An optional assistant runs open models in your browser with WebGPU. The model downloads once, when you choose to load it; prompts never leave your device.',
         models: true,
         link: { to: SETTINGS_TOOL.path, label: 'Choose a model in Settings' },
@@ -234,8 +216,13 @@ export default function Home() {
     }
 
     return (
-        <div className="page page-wide page-home" style={{ gap: 'var(--space-2xl)' }}>
-            <PageHeader className="home-hero" title={BRAND.name} subtitle={`${TOOL_COUNT} developer tools that run in your browser: formatters, encoders, crypto, media and more. No account, no ads, no tracking.`}>
+        <div className="page page-wide page-home" style={{ gap: 'var(--space-xl)' }}>
+            <header className="home-hero">
+                <div className="home-hero-title">
+                    <BrandMark size={44} />
+                    <h1 className="page-title">{BRAND.name}</h1>
+                </div>
+                <p className="page-subtitle">{TOOL_COUNT} developer tools that run in your browser: formatters, encoders, crypto, media and more. No account, no ads, no tracking.</p>
                 <div className="home-hero-actions">
                     <button
                         type="button"
@@ -249,7 +236,7 @@ export default function Home() {
                     </button>
                     <p className="home-hint">Or paste anything on this page (a JWT, JSON, a timestamp…) and get a suggestion for the right tool.</p>
                 </div>
-            </PageHeader>
+            </header>
             <SEO />
             <style>{HOME_CSS}</style>
 
@@ -273,35 +260,6 @@ export default function Home() {
                     <ToolGrid tools={recentTools} />
                 </section>
             )}
-
-            <section className="home-features" aria-label="Highlights">
-                <div className="home-features-grid">
-                    {FEATURES.map((feature, index) => {
-                        const Icon = feature.icon
-                        return (
-                            <Motion.article
-                                key={feature.id}
-                                className={`card card-compact home-feature ${feature.accent ? 'is-accent' : ''}`}
-                                initial={{ y: 12 }}
-                                animate={{ y: 0 }}
-                                transition={{ duration: 0.35, delay: index * 0.05, ease: 'easeOut' }}
-                            >
-                                <span className="home-feature-icon" aria-hidden="true"><Icon size={20} /></span>
-                                <h3>{feature.title}</h3>
-                                <p>{feature.text}</p>
-                                {(feature.models || feature.link) && (
-                                    <div className="home-feature-footer">
-                                        {feature.models && MODEL_CHIPS.map(model => (
-                                            <span key={model.id} className="badge">{model.name} · {model.size}</span>
-                                        ))}
-                                        {feature.link && <Link to={feature.link.to} className="home-link">{feature.link.label}</Link>}
-                                    </div>
-                                )}
-                            </Motion.article>
-                        )
-                    })}
-                </div>
-            </section>
 
             <section aria-labelledby="home-all-tools" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xl)' }}>
                 <div>
@@ -336,6 +294,35 @@ export default function Home() {
                         </section>
                     )
                 })}
+            </section>
+
+            <section className="home-features" aria-label="Highlights">
+                <div className="home-features-grid">
+                    {FEATURES.map((feature, index) => {
+                        const Icon = feature.icon
+                        return (
+                            <Motion.article
+                                key={feature.id}
+                                className="card card-compact home-feature"
+                                initial={{ y: 12 }}
+                                animate={{ y: 0 }}
+                                transition={{ duration: 0.35, delay: index * 0.05, ease: 'easeOut' }}
+                            >
+                                <span className="icon-tile" aria-hidden="true"><Icon size={18} /></span>
+                                <h3>{feature.title}</h3>
+                                <p>{feature.text}</p>
+                                {(feature.models || feature.link) && (
+                                    <div className="home-feature-footer">
+                                        {feature.models && MODEL_CHIPS.map(model => (
+                                            <span key={model.id} className="badge">{model.name} · {model.size}</span>
+                                        ))}
+                                        {feature.link && <Link to={feature.link.to} className="home-link">{feature.link.label}</Link>}
+                                    </div>
+                                )}
+                            </Motion.article>
+                        )
+                    })}
+                </div>
             </section>
 
             <section className="card home-cta" aria-labelledby="home-open-source">

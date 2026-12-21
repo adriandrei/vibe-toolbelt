@@ -35,13 +35,11 @@ test.describe('Design Tools', () => {
         const codeBlock = page.locator('code');
         // Default shadow
         await expect(codeBlock).toContainText('0px 10px 15px -3px rgba(0, 0, 0, 0.1)');
+        const layers = async () => (await codeBlock.textContent()).match(/rgba\(/g).length;
+        expect(await layers()).toBe(1);
 
-        // Add Layer
         await page.getByRole('button', { name: 'Add layer' }).click();
-
-        // Should now have two layers (comma separated)
-        const text = await codeBlock.textContent();
-        expect(text.split(',').length).toBeGreaterThan(1);
+        await expect.poll(layers).toBe(2);
     });
 
     test('Box Shadow adjusts offset and blur', async ({ page }) => {

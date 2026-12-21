@@ -11,6 +11,19 @@
       "port": 5173
     },
     {
+      "name": "vite-test",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5273",
+        "--strictPort"
+      ],
+      "port": 5273
+    },
+    {
       "name": "vite-preview",
       "runtimeExecutable": "npm",
       "runtimeArgs": [

@@ -118,6 +118,18 @@ test.describe('Pipeline and split view', () => {
     });
 });
 
+test.describe('Sidebar', () => {
+    test('Opening a tool far down the list scrolls it into view', async ({ page }) => {
+        await page.goto('/snippets'); // last tool in the list
+        const sidebar = page.getByRole('complementary', { name: 'Tools' });
+        await expect(sidebar.getByRole('link', { name: 'Code Screenshot' })).toBeInViewport({ ratio: 1 });
+
+        // Also when the route changes without a page load
+        await sidebar.getByRole('link', { name: 'Vibe Toolbelt' }).click();
+        await expect(sidebar.getByRole('link', { name: 'Home', exact: true })).toBeInViewport({ ratio: 1 });
+    });
+});
+
 test.describe('Favorites', () => {
     test('Starring a tool adds it to the sidebar favorites and keeps it after reload', async ({ page }) => {
         await page.setViewportSize({ width: 1440, height: 900 });

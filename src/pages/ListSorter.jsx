@@ -106,7 +106,7 @@ function ToggleChip({ pressed, onChange, children, title }) {
 function Stat({ label, value, tone }) {
     return (
         <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: '0.72rem', color: 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: '0.04em', fontWeight: 600 }}>{label}</div>
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-dim)', fontWeight: 600 }}>{label}</div>
             <div style={{ fontSize: '1.2rem', fontWeight: 700, color: tone ? `var(--${tone})` : 'var(--text-main)' }}>{value.toLocaleString()}</div>
         </div>
     )

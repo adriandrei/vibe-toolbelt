@@ -6,6 +6,7 @@ import SegmentedControl from '../components/ui/SegmentedControl'
 import StatusBanner from '../components/ui/StatusBanner'
 import { useObjectURL } from '../hooks/useObjectURL'
 import { useIncomingFiles } from '../hooks/useIncomingFiles'
+import { rangeFill } from '../utils/range'
 import { usePane } from '../contexts/pane'
 
 // Simulation matrices, applied to linear RGB.
@@ -240,6 +241,7 @@ export default function ColorBlindness() {
                                 min={0}
                                 max={100}
                                 value={split}
+                                style={rangeFill(split)}
                                 onChange={(e) => setSplit(Number(e.target.value))}
                                 aria-label="Divider position"
                                 aria-valuetext={`${split}% original, ${100 - split}% ${current.name}`}

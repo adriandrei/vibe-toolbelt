@@ -1251,8 +1251,7 @@ export default function SshKeys() {
 
     return (
         <div className="page page-medium">
-            <ToolHeader />
-            <SegmentedControl ariaLabel="Mode" options={TABS} value={tab} onChange={setTab} className="ssh-tabs" />
+            <ToolHeader actions={<SegmentedControl ariaLabel="Mode" options={TABS} value={tab} onChange={setTab} />} />
             {tab === 'inspect' && <InspectPanel text={text} setText={setText} files={files} setFiles={setFiles} onConvert={openConvert} />}
             {tab === 'generate' && <GeneratePanel result={generated} setResult={setGenerated} />}
             {tab === 'convert' && <ConvertPanel text={convertText} setText={setConvertText} />}

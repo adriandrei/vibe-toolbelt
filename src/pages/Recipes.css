@@ -110,8 +110,6 @@
 .rcp-lib-group-title {
     font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     color: var(--text-dim);
     padding: var(--space-xs) var(--space-xs) 2px;
 }

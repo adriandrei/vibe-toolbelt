@@ -4,6 +4,7 @@ import ToolHeader from '../components/ui/ToolHeader'
 import CopyButton from '../components/ui/CopyButton'
 import SegmentedControl from '../components/ui/SegmentedControl'
 import { PipelineSend } from '../components/PipelineFeature'
+import { rangeFill } from '../utils/range'
 
 // The classic Lorem ipsum vocabulary (Cicero, "De finibus", as mangled by
 // typesetters). Small and dependency-free, unlike a full faker locale.
@@ -129,7 +130,7 @@ export default function Lorem() {
                                 aria-label="How many (slider)"
                                 aria-valuetext={`${count} ${unitLabel}`}
                                 onChange={(e) => updateCount(Number(e.target.value))}
-                                style={{ flex: 1, minWidth: 0 }}
+                                style={{ flex: 1, minWidth: 0, ...rangeFill(count, MIN_COUNT, MAX_COUNT) }}
                             />
                             <input
                                 id={countId}

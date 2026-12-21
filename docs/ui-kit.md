@@ -25,6 +25,17 @@ export default function MyTool() {
   - `usePane().size` (`'sm' | 'md' | 'lg'`) from `src/contexts/pane.js` for inline layout decisions.
 - **Avoid** fixed pixel widths above about 300px, `height: calc(100vh - …)` page layouts, and grids with `minmax(300px+, …)` without `min(100%, …)`.
 
+## Look and identity
+
+The app looks like one product because a few rules hold on every page:
+
+- **Tiles.** The brand is a filled tile with a wand (`BrandMark`, the same as the favicon). Every tool is that tile, tinted, with its own icon (`.icon-tile`): in the page header and on tool cards.
+- **The accent means one of two things.** A solid `--primary` fill is the page's main action, ideally one per view. A `--primary-glow` tint is the current selection (sidebar, chips). Toggles show their selected option as a raised neutral surface, because pages often have several.
+- **Flat surfaces.** Page, card and field are separated by a small step in lightness and a 1px line. Only floating layers (menus, dialogs, toasts) cast a shadow. No glass, glow or gradient text.
+- **Shape says what a thing is.** Rounded rectangles are controls and containers; pills are statuses and filters (`.badge`, `.chip`).
+- **Headers are left-aligned:** tile, title and one-line description, with actions on the right. A switch between a page's modes goes there too (`<ToolHeader actions={<SegmentedControl … />} />`).
+- **Sentence case** for headings, labels and buttons.
+
 ## Colours (src/styles/variables.css)
 
 Never hardcode UI colours. Literal colours are only for *user content* (the gradient being edited, a QR code's colours, a preview stage the user picks).
@@ -42,7 +53,8 @@ Never hardcode UI colours. Literal colours are only for *user content* (the grad
 | Text on a `--primary` fill | **`--on-primary`** (never `#fff`); computed per hue |
 | Secondary accent | `--accent` (fills), `--accent-text` (text) |
 | Status | `--success` `--warning` `--danger` `--info` for text and icons; `--*-bg` tints and `--*-border` borders |
-| Lines | `--border`, `--border-hover`, `--border-strong` |
+| Selected option of a toggle | `--bg-raised` |
+| Lines | `--border` (cards, dividers), `--border-field` (inputs, selects, buttons), `--border-hover`, `--border-strong` |
 | Shadows | `--shadow-sm/md/lg`, `--primary-shadow` |
 | Translucent accent | `color-mix(in srgb, var(--primary) 15%, transparent)` or `rgba(var(--primary-rgb), .15)` (both follow the hue) |
 
@@ -54,12 +66,13 @@ Fonts are self-hosted: use `var(--font-family)` and `var(--font-mono)`.
 |---|---|
 | Layout | `.page` `.page-narrow` `.page-medium` `.page-wide` · `.card` `.card-compact` · `.split-pane` · `.auto-grid` |
 | Text | `.section-title` · `.field-label` `.field-hint` `.field-error` `.field-invalid` · `.mono` · `.kbd` · `.sr-only` |
+| Identity | `.icon-tile` (+ `.icon-tile-lg`) |
 | Buttons | `.btn` + `.btn-primary` / `.btn-secondary` / `.btn-ghost` / `.btn-outline` / `.btn-danger`, sizes `.btn-sm` / `.btn-lg`, `.btn-block` · icon-only `.icon-btn` (+ `.icon-btn-sm`), which always needs an `aria-label` |
 | Status and tags | `.badge` + `-primary/-success/-warning/-danger/-info` · `.chip` (`.is-active`) |
 | Output and previews | `.code-well` · `.stage` · `.checkerboard` · `.drop-zone` (prefer `FileDropZone`) |
 | Animation | `.spin` (keyframes `spin`, `pulse`, `fadeIn`, `fadeInUp`, `blink` are global) |
 
-Native form controls are styled globally. Text inputs, textareas and selects are full-width boxed fields. Checkboxes, radios, ranges and colour pickers keep their native size and take `accent-color`; don't fight the global rule with per-control padding hacks.
+Native form controls are styled globally. Text inputs, textareas and selects are full-width boxed fields. Checkboxes, radios and colour pickers keep their native size and take `accent-color`; don't fight the global rule with per-control padding hacks. Use `SliderField` for sliders; a bare `<input type="range">` needs `style={rangeFill(value, min, max)}` (utils/range.js) to fill its track.
 
 ## Components (src/components/ui/)
 

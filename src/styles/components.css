@@ -18,54 +18,83 @@
 
 .page-header {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-xs);
-}
-
-.page-header.is-centered {
-    align-items: center;
-    text-align: center;
-}
-
-.page-header-row {
-    display: flex;
-    align-items: center;
-    gap: var(--space-sm);
     flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 0.875rem;
 }
 
-.page-header.is-centered .page-header-row {
-    justify-content: center;
+/* Stays beside the title when the text wraps */
+.page-header > .icon-tile {
+    align-self: flex-start;
+    margin-top: 1px;
+}
+
+.page-header-text {
+    flex: 1 1 15rem;
+    min-width: 0;
 }
 
 .page-title {
-    font-size: 2rem;
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
+    font-size: 1.5rem;
+    font-weight: 650;
+    line-height: 1.25;
+    letter-spacing: -0.018em;
 }
 
 .page-subtitle {
     color: var(--text-muted);
-    font-size: 0.95rem;
-    max-width: 65ch;
+    font-size: 0.925rem;
+    line-height: 1.45;
+    max-width: 75ch;
 }
 
 .page-header-actions {
     display: flex;
+    align-items: center;
     gap: var(--space-sm);
     flex-wrap: wrap;
+    max-width: 100%;
+}
+
+/* ---------- Identity: brand mark and icon tiles ----------
+   The brand is a filled tile with a wand (as in the favicon); every tool is the
+   same tile, tinted, with its own icon: in page headers and on tool cards. */
+.brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--brand-mark-size, 28px);
+    height: var(--brand-mark-size, 28px);
+    border-radius: calc(var(--brand-mark-size, 28px) * 0.24);
+    background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 55%, var(--accent)));
+    color: var(--on-primary);
+}
+
+.icon-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius-md);
+    background: var(--primary-glow);
+    color: var(--primary-text);
+}
+
+.icon-tile-lg {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.625rem;
 }
 
 /* ---------- Cards / panels ---------- */
 .card {
-    background: var(--glass-bg);
-    backdrop-filter: blur(var(--backdrop-blur));
-    -webkit-backdrop-filter: blur(var(--backdrop-blur));
-    border: 1px solid var(--glass-border);
-    box-shadow: var(--glass-shadow);
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
-    padding: var(--space-lg);
+    padding: 1.25rem;
     min-width: 0;
 }
 
@@ -110,10 +139,11 @@
     align-items: center;
     justify-content: center;
     gap: 0.5em;
-    padding: 0.6rem 1.1rem;
+    min-height: 2.375rem;
+    padding: 0.45rem 1rem;
     border-radius: var(--radius-md);
     border: 1px solid transparent;
-    font-size: 0.9rem;
+    font-size: 0.875rem;
     font-weight: 600;
     line-height: 1.2;
     white-space: nowrap;
@@ -126,13 +156,15 @@
 }
 
 .btn-sm {
-    padding: 0.35rem 0.7rem;
+    min-height: 1.875rem;
+    padding: 0.25rem 0.65rem;
     font-size: 0.8rem;
     border-radius: var(--radius-sm);
 }
 
 .btn-lg {
-    padding: 0.85rem 1.5rem;
+    min-height: 2.875rem;
+    padding: 0.7rem 1.4rem;
     font-size: 1rem;
 }
 
@@ -154,12 +186,12 @@
 .btn-secondary {
     background: var(--bg-subtle);
     color: var(--text-main);
-    border-color: var(--border);
+    border-color: var(--border-field);
 }
 
 .btn-secondary:hover:not(:disabled) {
     background: var(--bg-hover);
-    border-color: var(--border-hover);
+    border-color: var(--border-strong);
 }
 
 .btn-ghost {
@@ -231,10 +263,11 @@
     display: inline-flex;
     flex-wrap: wrap;
     gap: 2px;
-    padding: 3px;
-    background: var(--bg-subtle);
+    padding: 2px;
+    background: var(--bg-inset);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
+    width: fit-content; /* don't stretch in column layouts */
     max-width: 100%;
 }
 
@@ -242,8 +275,8 @@
     display: inline-flex;
     align-items: center;
     gap: 0.4em;
-    padding: 0.4rem 0.85rem;
-    border-radius: calc(var(--radius-md) - 3px);
+    padding: 0.35rem 0.8rem;
+    border-radius: calc(var(--radius-md) - 2px);
     font-size: 0.85rem;
     font-weight: 500;
     color: var(--text-muted);
@@ -255,10 +288,16 @@
     background: var(--bg-hover);
 }
 
+/* Raised rather than filled with the accent: a page often has several toggles,
+   and the solid accent is reserved for its main action. */
 .segmented-item.is-active {
-    background: var(--primary);
-    color: var(--on-primary);
-    box-shadow: var(--shadow-sm);
+    background: var(--bg-raised);
+    color: var(--text-main);
+    box-shadow: 0 0 0 1px var(--border-hover), var(--shadow-sm);
+}
+
+.segmented-item.is-active > svg {
+    color: var(--primary-text);
 }
 
 .segmented-item:disabled,
@@ -274,6 +313,7 @@
 
 .segmented-block {
     display: flex;
+    width: 100%;
 }
 
 .segmented-block .segmented-item {
@@ -303,13 +343,10 @@
 .badge-danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
 .badge-info { background: var(--info-bg); color: var(--info); border-color: var(--info-border); }
 
-/* "New" next to recently added tools (sidebar, Home, What's new). Solid accent
-   with the button text colour: the theme keeps that pair readable for every
-   accent hue, also on a selected sidebar item. */
+/* "New" next to recently added tools (sidebar, Home, What's new). No tint of its
+   own: on a selected sidebar item two tints would add up and dull the text. */
 .badge-new {
-    background: var(--primary);
-    color: var(--on-primary);
-    border-color: var(--primary);
+    background: transparent;
     flex-shrink: 0;
     margin-left: 0.4rem;
     padding: 0 0.4rem;
@@ -497,6 +534,13 @@
     min-width: 0;
 }
 
+/* An editable code editor looks like the other text fields; read-only ones keep
+   the inset colour (Monaco has one theme for all editors on the page) */
+.code-input .monaco-editor {
+    --vscode-editor-background: var(--bg-input);
+    --vscode-editorGutter-background: var(--bg-input);
+}
+
 .mono {
     font-family: var(--font-mono);
 }
@@ -561,13 +605,20 @@
     transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
+/* Directly on the page it is the card */
+.page > .drop-zone {
+    background: var(--bg-panel);
+}
+
 .drop-zone:hover,
+.page > .drop-zone:hover,
 .drop-zone:focus-visible {
     border-color: var(--primary);
     background: var(--primary-glow);
 }
 
-.drop-zone.is-dragging {
+.drop-zone.is-dragging,
+.page > .drop-zone.is-dragging {
     border-color: var(--primary);
     background: var(--primary-glow);
     color: var(--text-main);
@@ -578,9 +629,14 @@
     cursor: not-allowed;
 }
 
+.drop-zone > svg {
+    flex-shrink: 0;
+}
+
 .drop-zone-compact {
-    padding: var(--space-md);
-    flex-direction: row;
+    padding: 0.75rem var(--space-md);
+    flex-flow: row wrap;
+    gap: 0.25rem var(--space-sm);
 }
 
 /* ---------- Status banner ---------- */
@@ -625,8 +681,6 @@
     inset: 0;
     z-index: 1000;
     background: var(--overlay);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -711,14 +765,40 @@
     align-items: center;
     justify-content: center;
     gap: var(--space-sm);
-    padding: var(--space-xl);
+    padding: var(--space-xl) var(--space-md);
     text-align: center;
     color: var(--text-dim);
 }
 
-.empty-state-title {
+/* Directly on the page it gets the card's surface, so results always appear in
+   the same kind of box as the placeholder they replace */
+.page > .empty-state {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+}
+
+.empty-state-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-bottom: var(--space-xs);
+    border-radius: 0.625rem;
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
     color: var(--text-muted);
+}
+
+.empty-state-title {
+    color: var(--text-main);
     font-weight: 600;
+}
+
+.empty-state-body {
+    font-size: 0.875rem;
+    max-width: 50ch;
 }
 
 /* ---------- Toasts ---------- */

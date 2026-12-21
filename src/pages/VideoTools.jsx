@@ -30,6 +30,7 @@ import { useEscape } from '../hooks/useEscape'
 import { useLeaveGuard } from '../hooks/useLeaveGuard'
 import { useObjectURL } from '../hooks/useObjectURL'
 import { downloadBlob, formatBytes, splitFilename } from '../utils/download'
+import { rangeFill } from '../utils/range'
 import {
     describeMediaElementError,
     formatClock,
@@ -937,7 +938,7 @@ export default function VideoTools() {
                                 disabled={!canPreview || duration == null}
                                 aria-label="Seek"
                                 aria-valuetext={`${formatClock(currentTime)} of ${formatClock(duration)}`}
-                                style={{ flex: '1 1 160px', minWidth: 0 }}
+                                style={{ flex: '1 1 160px', minWidth: 0, ...rangeFill(currentTime, 0, duration ?? 0) }}
                             />
                             <span className="mono" style={{ fontSize: '0.85rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                                 {formatClock(currentTime, { tenths: true })} / {meta?.status === 'measuring' ? 'measuring…' : formatClock(duration, { tenths: true })}

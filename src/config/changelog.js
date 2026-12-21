@@ -7,13 +7,15 @@
 // shows a "New" badge for a few weeks.
 export const CHANGELOG = [
     {
-        date: '2026-12-05',
-        title: 'SQL, SSH keys and GraphQL',
+        date: '2026-12-22',
+        title: 'SQL, SSH keys, GraphQL and a cleaner look',
         items: [
             { tool: '/sql', text: 'Query CSV, JSON and SQLite files with SQL, entirely in your browser.' },
             { tool: '/ssh-keys', text: 'Fingerprints, randomart and certificates for SSH keys, known_hosts and authorized_keys, plus generating and converting keys.' },
             { tool: '/api-tester', text: 'GraphQL queries, mutations and subscriptions with a schema explorer; streamed POST responses (server-sent events and NDJSON, the way LLM APIs send them) with a joined-text view; binary WebSocket messages and custom close codes.' },
             { text: 'Faster first load: pages no longer download the code editor (about 1 MB compressed) unless they show one, and the installed app now works offline straight after installing.' },
+            { tool: '/formatters', text: 'Fast typing in the editor no longer loses characters.' },
+            { text: 'A cleaner, more consistent look: clearer fields and buttons, a tidier sidebar, and the tool list first on Home.' },
             { text: '“New” badges on recently added tools, this page, and a prompt when an update is ready instead of a silent swap.' },
         ],
     },

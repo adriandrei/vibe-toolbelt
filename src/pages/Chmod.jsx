@@ -215,7 +215,7 @@ export default function Chmod() {
                     {outputs.map(o => (
                         <div key={o.key} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', padding: '0.45rem 0.75rem', background: 'var(--bg-inset)', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)' }}>
                             <div style={{ flex: 1, minWidth: 0 }}>
-                                <div style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--primary-text)' }}>{o.label}</div>
+                                <div style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--primary-text)' }}>{o.label}</div>
                                 <div className="mono" style={{ overflowWrap: 'anywhere', color: 'var(--text-code)' }}>{o.value}</div>
                             </div>
                             <CopyButton text={o.value} iconOnly label={`Copy ${o.label.toLowerCase()}`} />

@@ -247,7 +247,7 @@ function CheatSheet({ flags, onInsert, onToggleFlag, compact }) {
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-md)' }}>
             <div>
-                <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: 'var(--primary-text)', marginBottom: 4 }}>Flags</div>
+                <div style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--primary-text)', marginBottom: 4 }}>Flags</div>
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
                     {FLAGS.filter(f => f.supported).map(f => (
                         <button key={f.flag} type="button" className="btn btn-ghost btn-sm" aria-pressed={flags.includes(f.flag)} onClick={() => onToggleFlag(f.flag)} style={{ justifyContent: 'flex-start', whiteSpace: 'normal', textAlign: 'left', gap: 'var(--space-sm)', fontWeight: 400 }}>
@@ -259,7 +259,7 @@ function CheatSheet({ flags, onInsert, onToggleFlag, compact }) {
             </div>
             {CHEAT_SHEET.map(section => (
                 <div key={section.category}>
-                    <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: 'var(--primary-text)', marginBottom: 4 }}>{section.category}</div>
+                    <div style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--primary-text)', marginBottom: 4 }}>{section.category}</div>
                     <div style={compact ? { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 220px), 1fr))' } : { display: 'flex', flexDirection: 'column' }}>
                         {section.items.map(item => (
                             <button key={item.pattern} type="button" className="btn btn-ghost btn-sm" onClick={() => onInsert(item.pattern)} title={`Insert ${item.pattern}`} style={{ justifyContent: 'flex-start', whiteSpace: 'normal', textAlign: 'left', gap: 'var(--space-sm)', fontWeight: 400 }}>

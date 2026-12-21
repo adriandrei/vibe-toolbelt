@@ -15,28 +15,15 @@ body {
     font-family: var(--font-family);
     background-color: var(--bg-app);
     color: var(--text-main);
-    line-height: 1.6;
+    line-height: 1.55;
     min-height: 100vh;
     font-size: clamp(14px, 1vw + 0.5rem, 16px);
-
-    /* Subtle mesh gradient background, following the accent hue */
-    background-image:
-        radial-gradient(circle at 10% 20%, hsla(var(--hue), 80%, 20%, 0.15) 0%, transparent 40%),
-        radial-gradient(circle at 90% 80%, hsla(calc(var(--hue) + 30), 80%, 20%, 0.15) 0%, transparent 40%);
-    background-size: 150% 150%;
-    background-attachment: fixed;
 }
 
 /* Only animate theme changes, never the first paint */
 html.theme-transition body,
 html.theme-transition body * {
     transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease !important;
-}
-
-:root[data-theme="light"] body {
-    background-image:
-        radial-gradient(circle at 10% 20%, hsla(var(--hue), 80%, 70%, 0.12) 0%, transparent 40%),
-        radial-gradient(circle at 90% 80%, hsla(calc(var(--hue) + 30), 80%, 70%, 0.1) 0%, transparent 40%);
 }
 
 a {
@@ -82,14 +69,34 @@ svg {
 :where(textarea),
 :where(select) {
     width: 100%;
-    padding: var(--space-md);
+    padding: 0.6rem 0.75rem;
     background: var(--bg-input);
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-field);
     border-radius: var(--radius-md);
     color: var(--text-main);
     font-family: inherit;
-    font-size: 1rem;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"])):hover:not(:disabled, :focus),
+:where(textarea):hover:not(:disabled, :focus),
+:where(select):hover:not(:disabled, :focus) {
+    border-color: var(--border-strong);
+}
+
+/* One arrow for every select, instead of a different one per browser. The
+   !important parts keep it when a page sets its own padding or background. */
+select:not([multiple], [size]) {
+    appearance: none;
+    padding-right: 2rem !important;
+    background-image: var(--select-arrow) !important;
+    background-repeat: no-repeat !important;
+    background-position: right 0.6rem center !important;
+    background-size: 1rem !important;
+    text-overflow: ellipsis;
+    cursor: pointer;
 }
 
 :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"])):focus,
@@ -124,17 +131,84 @@ select:disabled {
     cursor: pointer;
 }
 
+/* Sliders: a thin track, filled up to the thumb. --range-fill (0 to 1) comes from
+   rangeFill() in utils/range.js; without it the track is plain. */
 :where(input[type="range"]) {
     width: 100%;
+    height: 1.25rem;
     cursor: pointer;
     background: transparent;
+    appearance: none;
+    border-radius: var(--radius-full);
+}
+
+input[type="range"] {
+    --thumb: 16px;
+    --track: linear-gradient(to right,
+        var(--primary) calc(var(--range-fill, 0) * (100% - var(--thumb)) + var(--thumb) / 2),
+        var(--border-hover) calc(var(--range-fill, 0) * (100% - var(--thumb)) + var(--thumb) / 2));
+}
+
+input[type="range"]:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--track);
+}
+
+input[type="range"]::-moz-range-track {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--track);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--thumb);
+    height: var(--thumb);
+    margin-top: calc((4px - var(--thumb)) / 2);
+    border-radius: 50%;
+    border: 3px solid var(--primary);
+    background: #fff;
+    transition: box-shadow 0.15s ease;
+}
+
+input[type="range"]::-moz-range-thumb {
+    box-sizing: border-box;
+    width: var(--thumb);
+    height: var(--thumb);
+    border-radius: 50%;
+    border: 3px solid var(--primary);
+    background: #fff;
+    transition: box-shadow 0.15s ease;
+}
+
+input[type="range"]:hover:not(:disabled)::-webkit-slider-thumb {
+    box-shadow: 0 0 0 4px var(--primary-glow);
+}
+
+input[type="range"]:hover:not(:disabled)::-moz-range-thumb {
+    box-shadow: 0 0 0 4px var(--primary-glow);
+}
+
+/* Windows high contrast replaces our colours: use the native control there */
+@media (forced-colors: active) {
+    input[type="range"],
+    select:not([multiple], [size]) {
+        appearance: auto;
+        background-image: none !important;
+    }
 }
 
 :where(input[type="color"]) {
     width: 2.5rem;
     height: 2.5rem;
     padding: 2px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-field);
     border-radius: var(--radius-sm);
     background: var(--bg-input);
     cursor: pointer;
@@ -162,9 +236,18 @@ select option {
 
 :where(textarea) {
     min-height: 120px;
+    padding: 0.75rem;
     font-family: var(--font-mono);
-    font-size: 0.9rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
     resize: vertical;
+}
+
+/* iOS zooms the page when a focused field's text is smaller than 16px */
+@media (pointer: coarse) {
+    :where(input, textarea, select) {
+        font-size: 1rem;
+    }
 }
 
 /* ---------- Scrollbars ---------- */
@@ -187,34 +270,6 @@ select option {
 }
 
 /* ---------- Utilities ---------- */
-.container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 var(--space-md);
-}
-
-.glass-panel {
-    background: var(--glass-bg);
-    backdrop-filter: blur(var(--backdrop-blur));
-    -webkit-backdrop-filter: blur(var(--backdrop-blur));
-    border: 1px solid var(--glass-border);
-    box-shadow: var(--glass-shadow);
-    border-radius: var(--radius-lg);
-}
-
-.flex-center {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.text-gradient {
-    background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
-
 .sr-only {
     position: absolute;
     width: 1px;

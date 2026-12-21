@@ -54,7 +54,8 @@ npm run lint
 npm run build
 npm run preview    # serves dist/ with the production security headers
 npm run test:unit  # Vitest: unit tests for src/**/*.test.js, in seconds
-npm test           # Playwright: smoke, accessibility (axe), contrast, layout and feature tests
+npm run test:quick # Playwright: every page opens, the app shell, and the core tools, in about a minute
+npm test           # Playwright: the full suite (also accessibility, contrast, layout and every feature)
 npm run notices    # regenerate THIRD_PARTY_NOTICES.md after changing dependencies
 ```
 
@@ -67,7 +68,7 @@ npm run notices    # regenerate THIRD_PARTY_NOTICES.md after changing dependenci
 - **Link previews:** the build writes `dist/<route>/index.html` for every tool with its own title and description. Set `SITE_URL` (e.g. `SITE_URL=https://example.com npm run build`) to add canonical URLs and an absolute `og:image`.
 - **Monaco** (0.57) is imported piecemeal in `src/utils/monaco.js`: the editor core and features, the JSON language service, and lightweight highlighters for the other languages. Importing `monaco-editor` itself would add the TypeScript, CSS and HTML language workers and an LSP client. The core is the `vendor-monaco` chunk, cached the first time an editor opens. Its bundled copy of DOMPurify is swapped for the version in `package.json` at build time (an alias in `vite.config.js`).
 - **Files, links and data between tools:** Smart Drop, "Open with" and the share target choose tools in `src/utils/fileRouting.js`, and pages receive files with `useIncomingFiles`. Share links use `ShareButton` and `useSharedState`. See [`docs/ui-kit.md`](docs/ui-kit.md).
-- **Tests:** unit tests sit next to the code they test (`src/utils/*.test.js`); browser tests are in `tests/`. `tests/a11y.spec.js` runs axe on every page in both themes.
+- **Tests:** unit tests sit next to the code they test (`src/utils/*.test.js`); browser tests are in `tests/`. They start their own dev server on port 5273, not Vite's default 5173, so they never test another app that happens to be running there; set `TEST_PORT` to use a different one. `tests/a11y.spec.js` runs axe on every page in both themes.
 - **CI:** one job runs the audit, lint, unit tests and build while the browser tests run in three parallel shards (`--shard=n/3`, with the Playwright browsers cached); the deploy waits for all of them. Dependabot (`.github/dependabot.yml`) opens weekly update pull requests: minor and patch updates grouped, major ones separately. They get the full checks but no preview deployment.
 - **Tool registry:** `src/config/tools.js` is the single list behind the sidebar, palette, Home and page headers. Add a tool there and in `src/routes.js`, with `added: 'YYYY-MM-DD'` (it shows a "New" badge for 45 days) and an entry in `src/config/changelog.js`, which feeds the What's new page and the notice returning visitors see on Home.
 - **UI kit:** shared tokens, CSS classes, components and hooks are documented in [`docs/ui-kit.md`](docs/ui-kit.md). Use them rather than hardcoding colours or re-implementing copy buttons, drop zones or toggles.

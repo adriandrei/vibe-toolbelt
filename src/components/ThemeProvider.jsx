@@ -64,12 +64,16 @@ function parseRgb(str) {
 const rgbTriplet = ({ r, g, b }) => `${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}`
 const rgbCss = ({ r, g, b }) => `rgb(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)})`
 
+// Accent text also lands on surfaces that aren't checked one by one (chips,
+// status banners), so aim a little above the required 4.5:1.
+const MIN_TEXT_CONTRAST = 4.8
+
 // Picks the lightness (for the given hue/saturation) closest to `start` that
-// reaches 4.5:1 against every background.
+// is readable on every background.
 function readableShade(hue, saturation, start, backgrounds, direction) {
     for (let l = start; l >= 5 && l <= 97; l += direction * 2) {
         const color = hslToRgb(hue, saturation, l)
-        if (backgrounds.every(bg => contrast(color, bg) >= 4.5)) return color
+        if (backgrounds.every(bg => contrast(color, bg) >= MIN_TEXT_CONTRAST)) return color
     }
     return hslToRgb(hue, saturation, direction > 0 ? 97 : 5)
 }
@@ -80,7 +84,7 @@ function readableShade(hue, saturation, start, backgrounds, direction) {
  * rgba(var(--primary-rgb), a). Reads the resolved CSS colours from the page.
  */
 // Base fill of --primary per theme (must match variables.css)
-const PRIMARY_FILL = { dark: { s: 90, l: 65, hoverDelta: 5 }, light: { s: 80, l: 50, hoverDelta: -5 } }
+const PRIMARY_FILL = { dark: { s: 78, l: 65, hoverDelta: 5 }, light: { s: 68, l: 51, hoverDelta: -5 } }
 const MIN_BUTTON_CONTRAST = 4.6
 
 /**
@@ -126,8 +130,9 @@ function applyDerivedTokens(theme, hue) {
     const accent = read('--accent')
     const panel = read('--bg-panel')
     const app = read('--bg-app')
+    const inset = read('--bg-inset')
     probe.remove()
-    if (!primary || !panel || !app) return
+    if (!primary || !panel || !app || !inset) return
 
     const dark = theme === 'dark'
     const button = accentButtonColors(dark ? 'dark' : 'light', hue, primary)
@@ -147,13 +152,13 @@ function applyDerivedTokens(theme, hue) {
 
     // Accent text must also be readable on the accent "glow" tint over panels
     const glowOver = (bg, a) => ({ r: primary.r * a + bg.r * (1 - a), g: primary.g * a + bg.g * (1 - a), b: primary.b * a + bg.b * (1 - a) })
-    const glow = glowOver(panel, dark ? 0.18 : 0.12)
+    const glow = glowOver(panel, dark ? 0.16 : 0.1)
     const primaryText = dark
-        ? readableShade(hue, 95, 76, [panel, app, glow], 1)
-        : readableShade(hue, 75, 40, [panel, app, glow], -1)
+        ? readableShade(hue, 90, 76, [panel, app, inset, glow], 1)
+        : readableShade(hue, 65, 42, [panel, app, inset, glow], -1)
     const accentText = dark
-        ? readableShade((hue + 30) % 360, 95, 76, [panel, app], 1)
-        : readableShade((hue + 30) % 360, 70, 40, [panel, app], -1)
+        ? readableShade((hue + 30) % 360, 95, 76, [panel, app, inset], 1)
+        : readableShade((hue + 30) % 360, 70, 40, [panel, app, inset], -1)
 
     root.style.setProperty('--on-primary', rgbCss(onPrimary))
     root.style.setProperty('--primary-text', rgbCss(primaryText))

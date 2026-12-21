@@ -1,5 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// The tests have their own port, so they never reuse (and silently test) whatever
+// is running on Vite's default 5173. Override it with TEST_PORT=1234 npm test.
+const PORT = Number(process.env.TEST_PORT) || 5273;
+const BASE_URL = `http://localhost:${PORT}`;
+
 export default defineConfig({
     testDir: './tests',
     fullyParallel: true,
@@ -10,7 +15,7 @@ export default defineConfig({
     reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'html',
     timeout: 30000, // 30 second timeout for all tests
     use: {
-        baseURL: 'http://localhost:5173',
+        baseURL: BASE_URL,
         trace: 'on-first-retry',
         viewport: { width: 1280, height: 720 },
     },
@@ -20,11 +25,10 @@ export default defineConfig({
             use: { ...devices['Desktop Chrome'] },
         },
     ],
-    // OPTIONAL: Run local dev server before starting the tests
-    // Run local dev server before starting the tests
+    // Starts a dev server on the test port, or reuses one already running there
     webServer: {
-        command: 'npm run dev',
-        url: 'http://localhost:5173',
+        command: `npm run dev -- --port ${PORT} --strictPort`,
+        url: BASE_URL,
         reuseExistingServer: !process.env.CI,
     },
 });

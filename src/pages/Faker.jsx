@@ -7,6 +7,7 @@ import Field from '../components/ui/Field'
 import StatusBanner from '../components/ui/StatusBanner'
 import { PipelineSend } from '../components/PipelineFeature'
 import { downloadText, formatBytes } from '../utils/download'
+import { rangeFill } from '../utils/range'
 import {
     MAX_BYTES, MAX_DEPTH, MAX_VALUES, SQL_DIALECTS,
     estimateRow, fieldKey, isContainer, toCsv, toSql, uniqueName, validateSchema,
@@ -384,6 +385,7 @@ export default function FakerTool() {
                                 step={1}
                                 value={count}
                                 aria-valuetext={`${count} rows`}
+                                style={rangeFill(count, 1, MAX_ROWS)}
                                 onChange={(e) => changeCount(Number(e.target.value), 200)}
                             />
                         </div>

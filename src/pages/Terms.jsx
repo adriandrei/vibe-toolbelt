@@ -25,11 +25,9 @@ export default function Terms() {
             <PageHeader
                 icon={FileText}
                 title="Terms of Use"
+                actions={<span className="field-hint" style={{ marginTop: 0 }}>Last updated <time dateTime={LAST_UPDATED}>{LAST_UPDATED_LABEL}</time></span>}
                 subtitle={`The ground rules for using ${BRAND.name}. Plain language, no surprises.`}
             />
-            <p style={{ textAlign: 'center', fontSize: '0.85rem', color: 'var(--text-dim)', marginTop: 'calc(-1 * var(--space-sm))' }}>
-                Last updated <time dateTime={LAST_UPDATED}>{LAST_UPDATED_LABEL}</time>
-            </p>
 
             <article className="card" style={S.article}>
                 <section style={S.section} aria-labelledby="terms-use">

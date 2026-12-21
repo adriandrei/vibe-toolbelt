@@ -285,9 +285,7 @@ export default function PdfTools() {
 
     return (
         <div className="page page-medium">
-            <ToolHeader />
-
-            <SegmentedControl ariaLabel="Tool" value={mode} onChange={(m) => { setMode(m); setError(null) }} options={MODES} block disabled={!!busy} />
+            <ToolHeader actions={<SegmentedControl ariaLabel="Tool" value={mode} onChange={(m) => { setMode(m); setError(null) }} options={MODES} disabled={!!busy} />} />
 
             {mode === 'merge' && (
                 <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-md)' }}>

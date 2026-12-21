@@ -9,19 +9,11 @@ test.describe('Responsive Layout', () => {
         // Click menu button (only visible on mobile)
         await page.locator('button[aria-label="Open menu"]').click();
 
-        // Wait for animation
-        await page.waitForTimeout(500);
+        const sidebar = page.locator('.sidebar-fixed');
+        await expect(sidebar).toBeInViewport();
 
-        // Sidebar should now be visible/on-screen
-        const closeBtn = page.locator('button[aria-label="Close menu"]');
-        await expect(closeBtn).toBeVisible();
-
-        // Click close
-        await closeBtn.click();
-
-        // Sidebar should be hidden again
-        // Use a more robust check for off-screen
-        // await expect(page.locator('.sidebar-fixed')).toHaveCSS('transform', /matrix/); 
+        await page.locator('button[aria-label="Close menu"]').click();
+        await expect(sidebar).not.toBeInViewport();
     });
 
     test('Desktop Sidebar Persistent', async ({ page }) => {
@@ -132,7 +124,7 @@ test.describe('Responsive Layout', () => {
         await page.mouse.click(400, 300);
 
         // Sidebar should close
-        await expect(page.locator('.sidebar-fixed')).toHaveCSS('transform', /matrix/);
+        await expect(page.locator('.sidebar-fixed')).not.toBeInViewport();
     });
 
     test('MetaTags Page Mobile Stack', async ({ page }) => {

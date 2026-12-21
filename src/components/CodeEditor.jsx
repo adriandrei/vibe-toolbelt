@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { flushSync } from 'react-dom'
 import Editor, { DiffEditor } from '@monaco-editor/react'
 import { Loader2 } from 'lucide-react'
 import { useTheme } from './ThemeProvider'
@@ -36,11 +37,11 @@ function useMonacoTheme() {
     return theme === 'light' ? MONACO_THEMES.light : MONACO_THEMES.dark
 }
 
-const frameStyle = (height, resizable) => ({
+const frameStyle = (height, resizable, editable = false) => ({
     position: 'relative',
     height,
     minHeight: 200,
-    border: '1px solid var(--border)',
+    border: `1px solid var(${editable ? '--border-field' : '--border'})`,
     borderRadius: 'var(--radius-md)',
     overflow: 'hidden',
     background: 'var(--bg-inset)',
@@ -71,14 +72,21 @@ export default function CodeEditor({
 }) {
     const themeName = useMonacoTheme()
 
+    // The wrapper resets the editor whenever `value` differs from its text. If a key
+    // arrives between a render and that check, the check sees the older value and
+    // deletes the newer text. Rendering synchronously leaves no gap for a key.
+    const handleChange = (next) => {
+        if (onChange) flushSync(() => onChange(next ?? ''))
+    }
+
     return (
-        <div className={className} style={{ ...frameStyle(height, resizable), ...style }}>
+        <div className={`${readOnly ? '' : 'code-input'} ${className}`} style={{ ...frameStyle(height, resizable, !readOnly), ...style }}>
             <Editor
                 height="100%"
                 language={language}
                 theme={themeName}
                 value={value}
-                onChange={(next) => onChange?.(next ?? '')}
+                onChange={handleChange}
                 beforeMount={(m) => defineAppThemes(m)}
                 onMount={onMount}
                 loading={<EditorLoading />}
