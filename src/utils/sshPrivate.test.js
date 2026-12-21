@@ -310,13 +310,16 @@ describe.skipIf(!SSH_KEYGEN)('round trip through this machine’s ssh-keygen', (
         expect(keygen(['-y', '-P', PASSPHRASE, '-f', file]).stdout.trim()).toBe(result.publicLine)
     })
 
-    it('reads ssh-keygen’s own private key fixtures the same way', () => {
-        for (const name of ['test-key-ed25519', 'test-key-rsa-3072', 'test-key-dsa']) {
+    for (const name of ['test-key-ed25519', 'test-key-rsa-3072', 'test-key-dsa']) {
+        it(`reads ssh-keygen’s own ${name} the same way`, ({ skip }) => {
             const file = save(name, read(name))
+            const theirs = keygen(['-y', '-f', file])
+            // OpenSSH 10 dropped DSA, so newer versions can't read this one
+            if (name === 'test-key-dsa' && theirs.status !== 0) skip()
             const [{ privateKey }] = inspectSsh(read(name)).items
-            expect(keygen(['-y', '-f', file]).stdout.trim()).toBe(formatPublicKeyLine(privateKey.publicKey, privateKey.comment))
-        }
-    })
+            expect(theirs.stdout.trim()).toBe(formatPublicKeyLine(privateKey.publicKey, privateKey.comment))
+        })
+    }
 })
 
 // opensshPem is what the page downloads; keep its armour exact

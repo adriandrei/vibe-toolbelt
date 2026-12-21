@@ -947,13 +947,16 @@ describe.skipIf(!SSH_KEYGEN)('against this machine’s ssh-keygen', () => {
     // Relative names with cwd: some ssh-keygen builds mangle quotes in absolute paths
     const keygen = (...args) => spawnSync(SSH_KEYGEN, args, { encoding: 'utf8', cwd: fileURLToPath(FIXTURES), env: { ...process.env, TZ: 'UTC' } })
 
-    it('prints the same fingerprints and randomart', () => {
-        for (const name of Object.keys(KEYGEN_LV)) {
+    // OpenSSH 10 dropped DSA, so newer versions can't read those files; the output
+    // recorded above still covers them
+    const readsDsa = Boolean(SSH_KEYGEN) && keygen('-lf', 'test-key-dsa.pub').status === 0
+    for (const name of Object.keys(KEYGEN_LV)) {
+        it.skipIf(!readsDsa && /-dsa\b/.test(name))(`prints the same fingerprint and randomart for ${name}`, () => {
             const result = keygen('-lvf', name)
             expect(result.status, result.stderr).toBe(0)
-            expect(lv(one(name)), name).toBe(result.stdout.trim())
-        }
-    })
+            expect(lv(one(name))).toBe(result.stdout.trim())
+        })
+    }
 
     it('finds the same known_hosts entries', async () => {
         const items = decode(read('known_hosts_hashed'), { fileName: 'known_hosts' })
