@@ -65,7 +65,7 @@ Two routes changed as well:
 
 **Still yours to decide**
 
-- `ua-parser-js` 2.x, used by the User Agent Parser, is AGPL-3.0. You can keep it, pin 1.x (MIT) or switch library.
+- ~~`ua-parser-js` 2.x, used by the User Agent Parser, is AGPL-3.0.~~ Replaced by the app's own parser (`src/utils/userAgent.js`).
 - The CI test job still has `continue-on-error: true`. The suite is green, so it could now block deploys.
 - Possible new smart-paste detectors: TOML, CSV, hex dumps and plain numbers.
 

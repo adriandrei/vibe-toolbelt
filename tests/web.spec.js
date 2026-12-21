@@ -24,6 +24,25 @@ test.describe('Web Tools', () => {
         await expect(page.getByRole('heading', { name: 'User Agent Parser' })).toBeVisible();
     });
 
+    test('User Agent Parser reads this browser, a phone and a crawler', async ({ page }) => {
+        await page.goto('/ua');
+        const card = (name) => page.getByRole('region', { name, exact: true });
+        await expect(page.getByText('Your browser', { exact: true })).toBeVisible();
+        await expect(page.getByText('Client hints applied')).toBeVisible();
+        await expect(card('Browser')).toContainText(/Chrome|Chromium/);
+        await expect(card('Engine')).toContainText('Blink');
+
+        await page.getByRole('button', { name: 'iPhone' }).click();
+        await expect(card('Browser')).toContainText('Safari');
+        await expect(card('Operating system')).toContainText('17.5');
+        await expect(card('Device')).toContainText('Apple');
+        await expect(page.getByText('Client hints applied')).toBeHidden();
+
+        await page.getByLabel('User-agent string').fill('Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)');
+        await expect(page.getByText('This is an AI crawler')).toBeVisible();
+        await expect(card('Browser')).toContainText('GPTBot');
+    });
+
     test('Curl Converter converts curl to fetch', async ({ page }) => {
         await page.goto('/curl');
 

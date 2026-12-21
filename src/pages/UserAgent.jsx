@@ -1,15 +1,14 @@
 import { useEffect, useId, useMemo, useState } from 'react'
-import { UAParser } from 'ua-parser-js'
-import { isAICrawler, isBot } from 'ua-parser-js/bot-detection'
 import { Bot, Cpu, Globe, Monitor, RotateCcw, Smartphone, Trash2, UserRound } from 'lucide-react'
 import ToolHeader from '../components/ui/ToolHeader'
 import CopyButton from '../components/ui/CopyButton'
 import EmptyState from '../components/ui/EmptyState'
 import StatusBanner from '../components/ui/StatusBanner'
 import { useSmartInput } from '../hooks/useSmartInput'
+import { CLIENT_HINTS, applyClientHints, parseUserAgent } from '../utils/userAgent'
 
 const OWN_UA = typeof navigator !== 'undefined' ? navigator.userAgent : ''
-const HINTS_AVAILABLE = typeof navigator !== 'undefined' && Boolean(navigator.userAgentData)
+const HINTS_AVAILABLE = typeof navigator !== 'undefined' && typeof navigator.userAgentData?.getHighEntropyValues === 'function'
 
 const EXAMPLES = [
     { label: 'iPhone', ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1' },
@@ -21,21 +20,6 @@ const EXAMPLES = [
 
 const DEVICE_TYPES = { mobile: 'Mobile', tablet: 'Tablet', smarttv: 'Smart TV', console: 'Game console', wearable: 'Wearable', xr: 'XR headset', embedded: 'Embedded' }
 const DESKTOP_OS = /^(windows|mac ?os|macos|linux|ubuntu|debian|fedora|chrom(e|ium) ?os|freebsd|openbsd|netbsd|solaris|mint|arch|gentoo|red ?hat|suse|centos|mandriva|slackware|unix)/i
-
-// Plain object with only the fields shown (the library's result has methods)
-function summarize(result, ua) {
-    const pick = (obj, keys) => Object.fromEntries(keys.map(k => [k, obj?.[k] || null]))
-    return {
-        ua,
-        browser: pick(result.browser, ['name', 'version', 'major', 'type']),
-        engine: pick(result.engine, ['name', 'version']),
-        os: pick(result.os, ['name', 'version']),
-        device: pick(result.device, ['type', 'vendor', 'model']),
-        cpu: pick(result.cpu, ['architecture']),
-        bot: isBot(ua),
-        aiCrawler: isAICrawler(ua),
-    }
-}
 
 function deviceKind(info) {
     if (info.device.type) return { label: DEVICE_TYPES[info.device.type] ?? info.device.type, inferred: false }
@@ -84,15 +68,15 @@ export default function UserAgent() {
     const isOwn = text !== '' && text === OWN_UA.trim()
     const canUseHints = isOwn && HINTS_AVAILABLE
 
-    const parsed = useMemo(() => (text ? summarize(new UAParser(text).getResult(), text) : null), [text])
+    const parsed = useMemo(() => (text ? parseUserAgent(text) : null), [text])
 
     // Chromium freezes parts of its UA string; client hints give the real values
     useEffect(() => {
         if (!canUseHints || !useHints) return undefined
         let cancelled = false
-        Promise.resolve(new UAParser(text).getResult().withClientHints())
-            .then(result => {
-                if (!cancelled) setHinted({ ua: text, info: summarize(result, text) })
+        navigator.userAgentData.getHighEntropyValues(CLIENT_HINTS)
+            .then(hints => {
+                if (!cancelled) setHinted({ ua: text, info: applyClientHints(parseUserAgent(text), hints) })
             })
             .catch(() => {})
         return () => {

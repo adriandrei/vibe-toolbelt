@@ -10,7 +10,6 @@ const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
 const NOTES = {
     '@ffmpeg/core': 'FFmpeg compiled to WebAssembly (ffmpeg.wasm), GPL-2.0-or-later. Served as separate files under `/ffmpeg/` and loaded only by Video Studio. Source code: https://github.com/ffmpegwasm/ffmpeg.wasm and https://ffmpeg.org/download.html',
     'heic-to': 'Bundles libheif, LGPL-3.0. Loaded as its own chunk, only when a HEIC/HEIF image is opened (Image Converter, Favicon Generator), so it can be replaced independently. Source code: https://github.com/hoppergee/heic-to and https://github.com/strukturag/libheif',
-    'ua-parser-js': 'AGPL-3.0-or-later since version 2 (1.x was MIT). Used by the User Agent page, including its bot-detection and client-hints modules. The AGPL asks that people who use the app over a network can get its source code; this repository is public.',
     '@mlc-ai/web-llm': 'Apache-2.0. The AI model weights are not part of the app: they are downloaded at runtime, only when you load a model, under their own licences (Phi-3.5 mini: MIT; Qwen2.5: Apache-2.0).',
     exifreader: 'MPL-2.0. Used unmodified; source code: https://github.com/mattiasw/ExifReader',
     jszip: 'Dual-licensed MIT or GPL-3.0-or-later; used under the MIT licence.',
