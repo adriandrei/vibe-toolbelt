@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
-import { findLowContrast, useTheme } from './helpers.js';
+import { findLowContrast, readDownload, useTheme } from './helpers.js';
 import { parseHar, sanitizeHar, serializeHar, DEFAULT_SANITIZE_OPTIONS } from '../src/utils/har.js';
 
 // tests/fixtures/har/sample.har: a Chrome-style export of a small shop session
@@ -53,7 +53,7 @@ async function downloadSanitized(page) {
         page.waitForEvent('download'),
         page.getByRole('button', { name: /^Download .+\.sanitized\.har$/ }).click(),
     ]);
-    return { name: download.suggestedFilename(), text: fs.readFileSync(await download.path(), 'utf8') };
+    return { name: download.suggestedFilename(), text: (await readDownload(download)).toString('utf8') };
 }
 
 test.describe('HAR Viewer & Sanitizer', () => {

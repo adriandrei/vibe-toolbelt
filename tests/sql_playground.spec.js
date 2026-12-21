@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { useTheme } from './helpers.js';
+import { readDownload, useTheme } from './helpers.js';
 
 // Node's build of the same engine, to check downloaded databases independently
 const require = createRequire(import.meta.url);
@@ -80,7 +80,7 @@ async function download(page, trigger) {
     const pending = page.waitForEvent('download');
     await trigger();
     const file = await pending;
-    return { name: file.suggestedFilename(), bytes: fs.readFileSync(await file.path()) };
+    return { name: file.suggestedFilename(), bytes: await readDownload(file) };
 }
 
 // Drops files on an element the way a browser does (dragenter, dragover, drop)

@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { useTheme } from './helpers.js';
+import { readDownload, useTheme } from './helpers.js';
 
 // SSH Key Inspector & Generator. Expected values come from ssh-keygen's own
 // output, saved next to the fixtures by tests/fixtures/ssh/generate.sh, and
@@ -186,7 +186,7 @@ function keygenPublicLine(privatePem, passphrase = '') {
 
 async function download(page, buttonName) {
     const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: buttonName, exact: true }).click()]);
-    return { name: file.suggestedFilename(), text: fs.readFileSync(await file.path(), 'utf8') };
+    return { name: file.suggestedFilename(), text: (await readDownload(file)).toString('utf8') };
 }
 
 test.describe('SSH Key Inspector & Generator', () => {

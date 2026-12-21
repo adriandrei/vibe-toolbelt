@@ -1,9 +1,8 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import crypto from 'node:crypto';
-import fs from 'node:fs';
 import zlib from 'node:zlib';
-import { useTheme } from './helpers.js';
+import { readDownload, useTheme } from './helpers.js';
 
 // Recipes: chained operations on text or bytes, run in a Web Worker.
 // Expected values are worked out here with Node (zlib, crypto, Buffer), not by the page.
@@ -270,7 +269,7 @@ test.describe('Recipes', () => {
             page.getByRole('button', { name: 'Download .gz' }).click(),
         ]);
         expect(download.suggestedFilename()).toBe('recipe-output.gz');
-        expect(zlib.gunzipSync(fs.readFileSync(await download.path())).toString()).toBe('hello hello hello');
+        expect(zlib.gunzipSync(await readDownload(download)).toString()).toBe('hello hello hello');
 
         // One click adds a step that turns the bytes into text
         await page.getByRole('button', { name: 'Hex encode', exact: true }).click();

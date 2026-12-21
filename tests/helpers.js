@@ -6,6 +6,20 @@ export function routePaths() {
     return [...src.matchAll(/'(\/[^']*)':/g)].map((m) => m[1]);
 }
 
+// The bytes of a finished download. On Windows, a virus scanner can lock a new
+// file for a moment, so a refused read is tried again for a few seconds.
+export async function readDownload(download) {
+    const path = await download.path();
+    for (let attempt = 0; ; attempt++) {
+        try {
+            return fs.readFileSync(path);
+        } catch (error) {
+            if (!['EPERM', 'EBUSY', 'EACCES'].includes(error.code) || attempt >= 50) throw error;
+            await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+    }
+}
+
 // Simulates pasting text outside any input (what Smart Paste listens for).
 export async function pasteOnPage(page, text) {
     await page.evaluate((value) => {

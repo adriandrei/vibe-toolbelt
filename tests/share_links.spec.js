@@ -2,7 +2,7 @@ import { Buffer } from 'node:buffer';
 import { deflateRawSync } from 'node:zlib';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { useTheme } from './helpers.js';
+import { readDownload, useTheme } from './helpers.js';
 
 // Shareable links (#s=… in the URL) for the Regex Tester, Cron Parser, Text Diff
 // and Data Converter, and the Text Diff's "Compare as JSON" option.
@@ -306,9 +306,7 @@ test.describe('Text Diff: Compare as JSON', () => {
         // Download .patch uses the formatted JSON too
         const download = page.waitForEvent('download');
         await result.getByRole('button', { name: 'Download .patch' }).click();
-        const patch = await (await download).createReadStream();
-        let text = '';
-        for await (const chunk of patch) text += chunk;
+        const text = (await readDownload(await download)).toString('utf8');
         expect(text).toContain('-    "a",\n');
         expect(text).toContain('+    "b",\n');
     });

@@ -1,7 +1,8 @@
 import fs from 'node:fs';
+import { dirname } from 'node:path';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { useTheme } from './helpers.js';
+import { readDownload, useTheme } from './helpers.js';
 
 // Settings → Your data: back up, restore and clear what the app keeps in this browser.
 
@@ -49,8 +50,10 @@ async function downloadBackup(page) {
     const download = await pending;
     const name = download.suggestedFilename();
     const path = test.info().outputPath(`${Date.now()}`, name);
-    await download.saveAs(path);
-    return { name, path, json: JSON.parse(fs.readFileSync(path, 'utf8')) };
+    const bytes = await readDownload(download);
+    fs.mkdirSync(dirname(path), { recursive: true });
+    fs.writeFileSync(path, bytes);
+    return { name, path, json: JSON.parse(bytes.toString('utf8')) };
 }
 
 async function chooseBackup(page, file) {
