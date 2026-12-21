@@ -107,7 +107,7 @@ Import from the file, e.g. `import CopyButton from '../components/ui/CopyButton'
 | `usePane()` | `{ kind: 'main' | 'pinned', path, size }` |
 | `parseColor`, `normalizeColor`, `toHex`, `contrastRatio` (utils/color.js) | Colour parsing and normalisation (any CSS colour) |
 | `parseXml`, `formatXml`, `minifyXml` (utils/xml.js) | Validated XML pretty-printing |
-| `detectFormats`, `analyzeContent` (utils/detect.js) | Content detection shared by Smart Paste, the palette and Inspector |
+| `detectFormats`, `analyzeContent` (utils/detect.js) | Content detection shared by Smart Paste, the palette, Inspector and “Send to…” |
 | `openCommandPalette()`, `isMacPlatform` (utils/palette.js) | Open the ⌘K palette from a button; show ⌘ vs Ctrl |
 
 ## Cross-page features
@@ -118,14 +118,15 @@ Import from the file, e.g. `import CopyButton from '../components/ui/CopyButton'
   - Only the main pane consumes it, values are trimmed, and empty values are ignored.
   - **If the page normally converts on a button press, run it in `onInject`** so injected data shows a result straight away.
   - Modes sent today:
-    - `/base64` `decode`
+    - `/base64` `decode` / `encode`
     - `/formatters` `json` / `sql` / `xml`
     - `/converter` `yaml` / `toml`
     - `/image-base64` `decode`
     - `/type-converter` `schema`
 - **Files** (Smart Drop, "Open with", share target): `useIncomingFiles('/my-tool', (files) => …)` from `hooks/useIncomingFiles.js` receives `File` objects sent with `sendMedia(file, { target, files })`. Which tools a file kind is offered to lives in `utils/fileRouting.js`.
 - **Shareable links:** `<ShareButton getState={() => state} />` (`components/ui/ShareButton.jsx`) copies a link with the state in the URL fragment; `useSharedState((data) => …)` applies it when the page opens. Validate what arrives and never share secrets.
-- **Pipeline** (text between tools): `<PipelineSend dataToSend={output} disabled={!!error} />` and `<PipelineRead onRead={text => …} />` from `components/PipelineFeature.jsx`. Reading should load *and process* the text. Media hand-offs (Recorder → Video Studio) use `usePipeline().sendMedia(file, { source, target })` / `takeMedia(target)`.
+- **Send to…:** `<PipelineSend dataToSend={output} disabled={!!error} />` from `components/PipelineFeature.jsx` belongs on every text result. It lists the tools that fit the text (`utils/sendTargets.js`) and opens the chosen one with smart input. A new tool that takes text gets `useSmartInput` and, if a format suits it, a line in that file.
+- **Pipeline** (text kept for later): the last option of “Send to…”. `<PipelineRead onRead={text => …} />` offers it in another tool. Reading should load *and process* the text. Media hand-offs (Recorder → Video Studio) use `usePipeline().sendMedia(file, { source, target })` / `takeMedia(target)`.
 - **AI assistant:** `useRegisterAIContext({ tool, getContext, suggestedPrompts })`. There's no deps array; `getContext` is read through a ref and always sees the latest state.
 - **Tab title:** set by `ToolHeader` (or `useDocumentTitle(title)`); the pinned pane never changes it.
 

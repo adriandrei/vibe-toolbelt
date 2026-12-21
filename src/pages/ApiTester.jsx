@@ -4,7 +4,11 @@ import {
     Plus, Save, Send, Settings2, Square, Trash2, TriangleAlert, X,
 } from 'lucide-react'
 import ToolHeader from '../components/ui/ToolHeader'
+import ImportDialog from '../components/api/ImportDialog'
+import MethodLabel from '../components/api/MethodLabel'
+import { METHOD_COLORS } from '../components/api/methods'
 import RealtimeClient from '../components/api/RealtimeClient'
+import SavedRequests from '../components/api/SavedRequests'
 import CodeBlock from '../components/ui/CodeBlock'
 import CopyButton from '../components/ui/CopyButton'
 import EmptyState from '../components/ui/EmptyState'
@@ -18,6 +22,8 @@ import { useLocalStorage } from '../hooks/useLocalStorage'
 import { redactRequest } from '../utils/redact'
 import { useObjectURL } from '../hooks/useObjectURL'
 import { useSmartInput } from '../hooks/useSmartInput'
+import { looksLikeApiDescription } from '../utils/apiDescription'
+import { mergeEnvironment, mergeRequests } from '../utils/apiMerge'
 import { parseCurl } from '../utils/curlParser'
 import { CODE_TARGETS, base64Utf8, generateCode, isForbiddenHeader, targetLanguage } from '../utils/codeGenerator'
 import { getStatusCategory, getStatusText } from '../utils/httpStatus'
@@ -27,7 +33,6 @@ import { isMacPlatform } from '../utils/palette'
 // ------------------------------------------------------------ constants ---
 
 const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']
-const METHOD_COLORS = { GET: 'var(--success)', POST: 'var(--info)', PUT: 'var(--warning)', PATCH: 'var(--accent-text)', DELETE: 'var(--danger)' }
 const NO_BODY = new Set(['GET', 'HEAD'])
 const BODY_TYPES = [
     { value: 'none', label: 'None' },
@@ -517,10 +522,6 @@ async function probeReachability(url) {
 
 // --------------------------------------------------- small components ---
 
-function MethodLabel({ method, style }) {
-    return <span className="mono" style={{ fontWeight: 700, fontSize: '0.75rem', color: METHOD_COLORS[method] ?? 'var(--text-muted)', ...style }}>{method}</span>
-}
-
 function StatusBadge({ status, text }) {
     const cat = getStatusCategory(status)
     const style = cat ? { color: cat.color, background: cat.bg, borderColor: cat.border } : { color: 'var(--danger)', background: 'var(--danger-bg)', borderColor: 'var(--danger-border)' }
@@ -645,58 +646,6 @@ function SaveModal({ defaultName, existingNames, onSave, onClose }) {
                     <input ref={inputRef} type="text" value={name} onChange={e => { setName(e.target.value); setError(null) }} placeholder="Get user profile" autoComplete="off" />
                 </Field>
             </form>
-        </Modal>
-    )
-}
-
-function ImportModal({ onImport, onClose }) {
-    const fieldId = useId()
-    const inputRef = useRef(null)
-    const [text, setText] = useState('')
-    const [error, setError] = useState(null)
-
-    const submit = () => {
-        const result = onImport(text)
-        if (result.ok) onClose()
-        else setError(result.error)
-    }
-
-    return (
-        <Modal
-            open
-            onClose={onClose}
-            title="Import cURL"
-            size="md"
-            initialFocusRef={inputRef}
-            footer={(
-                <>
-                    <button type="button" className="btn btn-ghost" onClick={onClose}>Cancel</button>
-                    <button type="button" className="btn btn-primary" onClick={submit} disabled={!text.trim()}><Import size={16} aria-hidden="true" /> Import</button>
-                </>
-            )}
-        >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)' }}>
-                <Field label="cURL command" hint="Bash or Windows cmd syntax, e.g. from Chrome DevTools: right-click a request → Copy → Copy as cURL. Replaces the current request.">
-                    <textarea
-                        id={fieldId}
-                        ref={inputRef}
-                        value={text}
-                        onChange={e => { setText(e.target.value); setError(null) }}
-                        onKeyDown={e => {
-                            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-                                e.preventDefault()
-                                e.stopPropagation()
-                                if (text.trim()) submit()
-                            }
-                        }}
-                        placeholder={"curl 'https://api.example.com/items' \\\n  -H 'Authorization: Bearer …' \\\n  --data-raw '{\"name\":\"Ada\"}'"}
-                        spellCheck={false}
-                        rows={8}
-                        style={{ fontSize: '0.85rem' }}
-                    />
-                </Field>
-                {error && <StatusBanner tone="danger" title="Can't import this command">{error}</StatusBanner>}
-            </div>
         </Modal>
     )
 }
@@ -1063,7 +1012,8 @@ export default function ApiTester() {
     const [response, setResponse] = useState(null)
     const [failure, setFailure] = useState(null)
     const [notes, setNotes] = useState([])
-    const [loadedName, setLoadedName] = useState('')
+    const [loaded, setLoaded] = useState(null) // the saved request on screen: { id, name }
+    const [importText, setImportText] = useState('') // an API description handed over by another tool
     const [modal, setModal] = useState(null) // env | save | code | import | { confirm }
     const [dock, setDock] = useState('history')
     const [showPassword, setShowPassword] = useState(false)
@@ -1084,12 +1034,12 @@ export default function ApiTester() {
     const setAuth = (changes) => setReq(r => ({ ...r, auth: { ...r.auth, ...changes } }))
     const setOptions = (changes) => setReq(r => ({ ...r, options: { ...r.options, ...changes } }))
 
-    const replaceRequest = (next, name = '') => {
+    const replaceRequest = (next, saved = null) => {
         const run = abortRef.current
         abortRef.current = null
         run?.controller.abort()
         setReq(next)
-        setLoadedName(name)
+        setLoaded(saved && { id: saved.id, name: saved.name })
         setResponse(null)
         setFailure(null)
         setNotes([])
@@ -1145,9 +1095,47 @@ export default function ApiTester() {
         return result
     }
 
+    // Requests from an OpenAPI, Swagger or Postman file: into the saved ones, as
+    // a group, with the file's variables in an environment
+    const importApi = (api, requests, { replace }) => {
+        const saved = mergeRequests(Array.isArray(collections) ? collections.filter(isObject) : [], api.name, requests, { replace, newId })
+        try {
+            // useLocalStorage keeps what doesn't fit in memory only; find out first
+            window.localStorage.setItem('api-collections', JSON.stringify(saved))
+        } catch {
+            return { ok: false, error: `This browser’s storage has no room for ${plural(requests.length, 'more request')}. Choose fewer, or delete saved ones first.` }
+        }
+        setCollections(saved)
+        if (api.variables.length) {
+            const merged = mergeEnvironment(envs, api.name, api.variables, newId)
+            setEnvs(merged.envs)
+            setActiveEnvId(merged.id)
+        }
+        if (requests.length) {
+            const first = saved[saved.length - requests.length]
+            const next = hydrate(first.request)
+            replaceRequest(next, first)
+            setRequestTab(next.body || next.form.length ? 'body' : 'params')
+            setDock('saved')
+        }
+        const parts = [requests.length && `${plural(requests.length, 'request')} saved`, api.variables.length && `environment “${api.name}” selected`].filter(Boolean).join(', ')
+        toast.success(`${parts[0].toUpperCase()}${parts.slice(1)}`)
+        return { ok: true }
+    }
+
+    const closeImport = () => {
+        setModal(null)
+        setImportText('')
+    }
+
     useSmartInput({
         input: (text) => {
             setProtocol('http')
+            if (looksLikeApiDescription(text)) {
+                setImportText(text)
+                setModal('import')
+                return
+            }
             const result = importWithFeedback(text)
             if (!result.ok) toast.error(`Couldn't import the cURL command: ${result.error}`)
         },
@@ -1163,28 +1151,29 @@ export default function ApiTester() {
         setHistory(prev => [entry, ...(Array.isArray(prev) ? prev : []).filter(h => !isObject(h) || !isObject(h.request) || signature(h.request) !== sig)].slice(0, HISTORY_LIMIT))
     }
 
-    const loadEntry = (entry, name = '') => {
+    const loadEntry = (entry, saved = null) => {
         if (isObject(entry.request)) {
-            replaceRequest(hydrate(entry.request), name)
+            replaceRequest(hydrate(entry.request), saved)
             if (entry.request.bodyOmitted) toast.warning('The body of this request was too large to keep in history, so it was left empty.')
             else if (entry.redacted) toast.info('Tokens, passwords and keys aren’t kept in history. Fill them in again before sending.', 6000)
         } else if (typeof entry.url === 'string') {
             // Entries saved by older versions: a saved request with top-level
             // fields, or a history item with only the method and URL
-            if (entry.headers || entry.body) replaceRequest(hydrate(entry), name)
-            else replaceRequest({ ...req, method: entry.method || req.method, url: entry.url, params: parseQueryRows(entry.url) }, name)
+            if (entry.headers || entry.body) replaceRequest(hydrate(entry), saved)
+            else replaceRequest({ ...req, method: entry.method || req.method, url: entry.url, params: parseQueryRows(entry.url) }, saved)
         }
     }
 
     const saveRequest = (name) => {
-        const stored = dehydrate(req)
+        // Imported APIs can have the same names: the loaded request goes first
+        const existing = savedList.find(c => c.id === loaded?.id && c.name === name) ?? savedList.find(c => c.name === name)
+        const item = { id: existing?.id ?? `c-${Date.now().toString(36)}`, name, at: Date.now(), request: dehydrate(req) }
+        for (const key of ['group', 'folder']) if (existing?.[key]) item[key] = existing[key]
         setCollections(prev => {
             const list = Array.isArray(prev) ? prev.filter(isObject) : []
-            const existing = list.find(c => c.name === name)
-            const item = { id: existing?.id ?? `c-${Date.now().toString(36)}`, name, at: Date.now(), request: stored }
-            return existing ? list.map(c => (c.id === existing.id ? item : c)) : [...list, item]
+            return list.some(c => c.id === item.id) ? list.map(c => (c.id === item.id ? item : c)) : [...list, item]
         })
-        setLoadedName(name)
+        setLoaded({ id: item.id, name })
         setDock('saved')
         setModal(null)
         toast.success(`Saved “${name}”`)
@@ -1472,8 +1461,8 @@ export default function ApiTester() {
                         </button>
                     </div>
                     <div style={{ display: 'flex', gap: 'var(--space-xs)', flexWrap: 'wrap' }}>
-                        <button type="button" className="btn btn-sm btn-ghost" onClick={() => setModal('import')}>
-                            <Import size={14} aria-hidden="true" /> Import cURL
+                        <button type="button" className="btn btn-sm btn-ghost" onClick={() => setModal('import')} title="Import a cURL command, or an OpenAPI, Swagger or Postman file">
+                            <Import size={14} aria-hidden="true" /> Import
                         </button>
                         <button type="button" className="btn btn-sm btn-ghost" onClick={() => setModal('code')} title="Generate cURL, fetch or Python code">
                             <Code2 size={14} aria-hidden="true" /> Code
@@ -1764,38 +1753,15 @@ export default function ApiTester() {
                 ))}
 
                 {dock === 'saved' && (savedList.length === 0 ? (
-                    <p className="field-hint" style={{ marginTop: 0 }}>Save a request with the Save button to keep it, with its headers, auth and body.</p>
+                    <p className="field-hint" style={{ marginTop: 0 }}>Save a request with the Save button to keep it, with its headers, auth and body, or import a whole API from an OpenAPI, Swagger or Postman file.</p>
                 ) : (
-                    <ul className="auto-grid" style={{ '--auto-grid-min': '260px', listStyle: 'none', gap: 'var(--space-xs)', maxHeight: 280, overflowY: 'auto' }}>
-                        {savedList.map(item => {
-                            const r = isObject(item.request) ? item.request : item
-                            return (
-                                <li key={item.id} style={{ display: 'flex', alignItems: 'center', gap: 2, border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', background: item.name === loadedName ? 'var(--primary-glow)' : 'var(--bg-subtle)', minWidth: 0 }}>
-                                    <button
-                                        type="button"
-                                        className="btn btn-sm btn-ghost"
-                                        onClick={() => loadEntry(item, item.name)}
-                                        title={`Load “${item.name}”`}
-                                        style={{ flex: 1, minWidth: 0, justifyContent: 'flex-start', gap: 'var(--space-sm)', fontWeight: 400, whiteSpace: 'normal', textAlign: 'left' }}
-                                    >
-                                        <MethodLabel method={r.method} style={{ minWidth: '3.2rem' }} />
-                                        <span style={{ flex: 1, minWidth: 0 }}>
-                                            <span style={{ display: 'block', color: 'var(--text-main)', fontWeight: 600, overflowWrap: 'anywhere' }}>{item.name}</span>
-                                            <span className="mono" style={{ display: 'block', fontSize: '0.75rem', color: 'var(--text-dim)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.url}</span>
-                                        </span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="icon-btn icon-btn-sm"
-                                        aria-label={`Delete saved request “${item.name}”`}
-                                        onClick={() => setModal({ confirm: { title: 'Delete saved request?', message: `“${item.name}” will be removed from this browser.`, confirmLabel: 'Delete', onConfirm: () => setCollections(prev => (Array.isArray(prev) ? prev.filter(c => c?.id !== item.id) : [])) } })}
-                                    >
-                                        <Trash2 size={14} aria-hidden="true" />
-                                    </button>
-                                </li>
-                            )
-                        })}
-                    </ul>
+                    <SavedRequests
+                        items={savedList}
+                        loadedId={loaded?.id}
+                        onLoad={item => loadEntry(item, item)}
+                        onDelete={item => setModal({ confirm: { title: 'Delete saved request?', message: `“${item.name}” will be removed from this browser.`, confirmLabel: 'Delete', onConfirm: () => setCollections(prev => (Array.isArray(prev) ? prev.filter(c => c?.id !== item.id) : [])) } })}
+                        onDeleteGroup={name => setModal({ confirm: { title: `Delete “${name}”?`, message: `This removes its ${plural(savedList.filter(c => c.group === name).length, 'saved request')} from this browser. The environment is kept.`, confirmLabel: 'Delete', onConfirm: () => setCollections(prev => (Array.isArray(prev) ? prev.filter(c => c?.group !== name) : [])) } })}
+                    />
                 ))}
 
                 <p className="field-hint" style={{ display: 'flex', gap: 6, alignItems: 'flex-start', marginTop: 0, borderTop: '1px solid var(--border)', paddingTop: 'var(--space-sm)' }}>
@@ -1811,10 +1777,19 @@ export default function ApiTester() {
                 <EnvModal envs={envs} activeId={activeEnv.id} setEnvs={setEnvs} setActiveId={setActiveEnvId} onClose={() => setModal(null)} />
             )}
             {modal === 'save' && (
-                <SaveModal defaultName={loadedName} existingNames={savedList.map(c => c.name)} onSave={saveRequest} onClose={() => setModal(null)} />
+                <SaveModal defaultName={loaded?.name ?? ''} existingNames={savedList.map(c => c.name)} onSave={saveRequest} onClose={() => setModal(null)} />
             )}
             {modal === 'code' && <CodeModal req={req} vars={vars} envName={activeEnv.name} onClose={() => setModal(null)} />}
-            {modal === 'import' && <ImportModal onImport={importWithFeedback} onClose={() => setModal(null)} />}
+            {modal === 'import' && (
+                <ImportDialog
+                    key={importText}
+                    initialText={importText}
+                    onImportCurl={importWithFeedback}
+                    onImportApi={importApi}
+                    countInGroup={name => savedList.filter(c => c.group === name).length}
+                    onClose={closeImport}
+                />
+            )}
             {isObject(modal) && modal.confirm && <ConfirmModal {...modal.confirm} onClose={() => setModal(null)} />}
         </div>
     )

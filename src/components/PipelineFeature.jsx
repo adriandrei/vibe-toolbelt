@@ -1,4 +1,5 @@
-import { Download, Upload } from 'lucide-react'
+import { Download } from 'lucide-react'
+import SendMenu from './SendMenu'
 import { usePipeline } from '../contexts/PipelineContext'
 import { usePane } from '../contexts/pane'
 
@@ -29,25 +30,9 @@ export const PipelineRead = ({ onRead, style, className = '' }) => {
 }
 
 /**
- * "Send to pipeline" button for a tool's output.
+ * "Send to…" button for a tool's output: opens it in a tool that fits, or
+ * keeps it in the pipeline.
  *
  *   <PipelineSend dataToSend={output} disabled={!!error} />
  */
-export const PipelineSend = ({ dataToSend, disabled = false, label = 'Send to pipeline', style, className = '' }) => {
-    const { sendText } = usePipeline()
-    const { path } = usePane()
-    const isDisabled = disabled || typeof dataToSend !== 'string' || dataToSend === ''
-
-    return (
-        <button
-            type="button"
-            className={`btn btn-sm btn-ghost ${className}`}
-            onClick={() => sendText(dataToSend, { source: path })}
-            disabled={isDisabled}
-            title="Make this output available to other tools via “Use pipeline”"
-            style={style}
-        >
-            <Upload size={14} aria-hidden="true" /> {label}
-        </button>
-    )
-}
+export const PipelineSend = ({ dataToSend, ...props }) => <SendMenu text={dataToSend} {...props} />

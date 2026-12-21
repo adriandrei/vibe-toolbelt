@@ -5,6 +5,7 @@ import Modal from './ui/Modal'
 import { useToast } from './ToastProvider'
 import { usePipeline } from '../contexts/PipelineContext'
 import { FALLBACK_ICON, getTool } from '../config/tools'
+import { looksLikeApiDescription } from '../utils/apiDescription'
 import { analyzeContent } from '../utils/detect'
 import { openInTool } from '../utils/smartNav'
 import { formatBytes } from '../utils/download'
@@ -23,10 +24,11 @@ const inDropTarget = (event) => event.target instanceof Element && !!event.targe
 async function classify(file) {
     let kind = fileKind(file)
     let detected = null
-    if (!kind || kind === 'json' || kind === 'text') {
+    if (!kind || kind === 'json' || kind === 'yaml' || kind === 'text') {
         const head = new Uint8Array(await file.slice(0, SNIFF_BYTES).arrayBuffer())
         if (!kind) kind = sniffKind(head)
         if (kind === 'json' && looksLikeHar(new TextDecoder().decode(head))) kind = 'har'
+        if ((kind === 'json' || kind === 'yaml') && looksLikeApiDescription(new TextDecoder().decode(head))) detected = { tool: '/api-tester', label: 'API description' }
         // Whole small text files are checked like a paste (a JWT, a cURL command…)
         if (kind === 'text' && file.size <= SNIFF_BYTES) {
             const result = analyzeContent(new TextDecoder().decode(head).trim())

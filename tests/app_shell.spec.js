@@ -88,7 +88,8 @@ test.describe('Pipeline and split view', () => {
     test('Text sent to the pipeline can be used by another tool', async ({ page }) => {
         await page.goto('/base64');
         await page.locator('main textarea').first().fill('hello');
-        await page.getByRole('button', { name: /Send to pipeline/i }).click();
+        await page.getByRole('button', { name: 'Send to…' }).click();
+        await page.getByRole('menuitem', { name: /Keep in the pipeline/ }).click();
         await expect(page.getByRole('button', { name: /Pipeline/ })).toBeVisible();
 
         await page.getByRole('complementary', { name: 'Tools' }).getByRole('link', { name: 'Hash Generator' }).click();

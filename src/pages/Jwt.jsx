@@ -341,7 +341,7 @@ export default function Jwt() {
                         {header?.kid !== undefined && <span className="badge" title="Key ID (kid)" style={{ maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis' }}>kid: {String(header.kid)}</span>}
                         {claims && <ValidityBadge claims={claims} />}
                         <span style={{ flex: 1 }} />
-                        <PipelineSend dataToSend={bothJson} label="Send header + payload" />
+                        <PipelineSend dataToSend={bothJson} label="Send header + payload to…" />
                     </div>
 
                     <div className="split-pane" style={{ alignItems: 'start' }}>
@@ -357,7 +357,7 @@ export default function Jwt() {
                             )}
                         </section>
                         <section className="card">
-                            <PartTitle actions={<><PipelineSend dataToSend={payloadJson} label="Send payload" /><CopyButton text={payloadCopy} label="Copy" /></>}>Payload</PartTitle>
+                            <PartTitle actions={<><PipelineSend dataToSend={payloadJson} label="Send payload to…" /><CopyButton text={payloadCopy} label="Copy" /></>}>Payload</PartTitle>
                             <PayloadView payload={jws.payload} json={payloadJson} onOpenNested={() => setToken(jws.payload.text)} />
                         </section>
                     </div>

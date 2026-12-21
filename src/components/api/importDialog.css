@@ -1,0 +1,178 @@
+/* API Tester: import dialog and saved requests (ImportDialog.jsx, SavedRequests.jsx) */
+
+.api-import {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    min-width: 0;
+}
+
+.api-import-warnings {
+    margin: 0;
+    padding-left: 1.1em;
+}
+
+.api-import-check {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    min-width: 0;
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.api-import-check input {
+    flex-shrink: 0;
+}
+
+.api-import-list-box {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.api-import-list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    min-height: 44px;
+    padding: 0.35rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-subtle);
+}
+
+.api-import-list-head input[type='search'] {
+    width: auto;
+    min-width: 0;
+    max-width: 220px;
+    padding: 0.35rem 0.6rem;
+    font-size: 0.85rem;
+}
+
+.api-import-list {
+    max-height: min(320px, 40vh);
+    overflow-y: auto;
+    padding: var(--space-xs) 0;
+}
+
+.api-import-folder {
+    padding: 0.4rem 0.75rem;
+    font-weight: 600;
+}
+
+.api-import-row {
+    padding: 0.3rem 0.75rem;
+}
+
+.api-import-row.is-nested {
+    padding-left: 2rem;
+}
+
+.api-import-row:hover,
+.api-import-folder:hover {
+    background: var(--bg-hover);
+}
+
+.api-import-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Saved requests */
+.api-saved {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    max-height: 420px;
+    overflow-y: auto;
+}
+
+.api-saved-grid {
+    --auto-grid-min: 260px;
+
+    gap: var(--space-xs);
+    list-style: none;
+}
+
+.api-saved-item {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+}
+
+.api-saved-item.is-loaded {
+    border-color: var(--primary-border);
+    background: var(--primary-glow);
+}
+
+.api-saved-load {
+    flex: 1;
+    justify-content: flex-start;
+    gap: var(--space-sm);
+    min-width: 0;
+    font-weight: 400;
+    text-align: left;
+    white-space: normal;
+}
+
+.api-saved-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.api-saved-name {
+    display: block;
+    color: var(--text-main);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.api-saved-url {
+    display: block;
+    overflow: hidden;
+    color: var(--text-dim);
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.api-saved-group-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+}
+
+.api-saved-toggle {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-xs);
+    min-width: 0;
+    min-height: 34px;
+    color: var(--text-main);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: left;
+}
+
+.api-saved-toggle svg {
+    flex-shrink: 0;
+    color: var(--text-muted);
+    transition: transform 0.15s;
+}
+
+.api-saved-toggle[aria-expanded='true'] svg {
+    transform: rotate(90deg);
+}
+
+.api-saved-folder {
+    margin: var(--space-xs) 0;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+}

@@ -6,6 +6,7 @@ import CopyButton from '../components/ui/CopyButton'
 import SegmentedControl from '../components/ui/SegmentedControl'
 import { PipelineRead, PipelineSend } from '../components/PipelineFeature'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
+import { useSmartInput } from '../hooks/useSmartInput'
 import { countCodePoints } from '../utils/textMetrics'
 
 const SORT_TYPES = [
@@ -121,6 +122,7 @@ export default function ListSorter() {
     const [dedupe, setDedupe] = useState(false)
     const [ignoreCase, setIgnoreCase] = useState(false)
     const [natural, setNatural] = useState(true)
+    useSmartInput({ input: setInput })
 
     const source = useDebouncedValue(input, input.length > 200000 ? 250 : 0)
     const { lines, stats } = useMemo(

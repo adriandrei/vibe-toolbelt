@@ -14,6 +14,7 @@ import { usePane } from '../contexts/pane'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { formatBytes, splitFilename } from '../utils/download'
 import { useIncomingFiles } from '../hooks/useIncomingFiles'
+import { useSmartInput } from '../hooks/useSmartInput'
 import { fileKind } from '../utils/fileRouting'
 import { sniffImageType, typeLabel } from '../utils/image'
 import {
@@ -241,7 +242,7 @@ function TextMode({ text, setText }) {
                                     options={[{ value: 'label', label: '[EMAIL] labels' }, { value: 'mask', label: '**** masks' }]}
                                 />
                                 <CopyButton text={() => redacted} label="Copy redacted text" variant="primary" size="md" disabled={!activeFindings.length || result.truncated} />
-                                <PipelineSend dataToSend={activeFindings.length && !result.truncated ? redacted : ''} label="Send redacted to pipeline" />
+                                <PipelineSend dataToSend={activeFindings.length && !result.truncated ? redacted : ''} label="Send redacted to…" />
                             </div>
                         )}
 
@@ -524,6 +525,7 @@ export default function PrivacyScanner() {
     const [mode, setMode] = useState('text')
     const [text, setText] = useState('')
     const [incoming, setIncoming] = useState(null) // { file } for the metadata scan
+    useSmartInput({ input: (value) => { setText(value); setMode('text') } })
 
     // A file handed over by Smart Drop or "Open with": text is scanned for
     // personal data, anything else (images, PDFs, documents) for metadata

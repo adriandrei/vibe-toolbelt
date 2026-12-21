@@ -9,6 +9,7 @@ import StatusBanner from '../components/ui/StatusBanner'
 import EmptyState from '../components/ui/EmptyState'
 import { PipelineRead } from '../components/PipelineFeature'
 import { useToast } from '../components/ToastProvider'
+import { useSmartInput } from '../hooks/useSmartInput'
 import { contrastRatio, luminance, parseColor } from '../utils/color'
 import { downloadBlob, downloadText } from '../utils/download'
 
@@ -77,6 +78,7 @@ export default function QrCode() {
     const [level, setLevel] = useState('M')
     const [quietZone, setQuietZone] = useState(true)
     const [busy, setBusy] = useState(false)
+    useSmartInput({ input: setText })
 
     const canvasRef = useRef(null)
     const svgRef = useRef(null)

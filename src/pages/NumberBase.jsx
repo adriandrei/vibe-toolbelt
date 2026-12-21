@@ -253,7 +253,7 @@ export default function NumberBase() {
                         )}
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                        <PipelineSend dataToSend={value.toString()} label="Send decimal to pipeline" />
+                        <PipelineSend dataToSend={value.toString()} label="Send decimal to…" />
                     </div>
                 </section>
             )}

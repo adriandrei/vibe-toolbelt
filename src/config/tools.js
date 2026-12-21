@@ -16,7 +16,7 @@ import {
     Droplets, Palette, Triangle, SquareStack, Pipette, Eye, Camera,
     Wand2, Settings, Sparkles, Wrench, FileImage, Lightbulb,
     Workflow, ListChecks, Stamp, FileBadge, Dices, Activity, Earth, Contrast,
-    Key, DatabaseZap,
+    Key, DatabaseZap, EyeOff,
 } from 'lucide-react'
 
 export const TOOL_CATEGORIES = [
@@ -136,6 +136,7 @@ export const TOOL_CATEGORIES = [
         name: 'Images & Files',
         icon: FileStack,
         items: [
+            { path: '/redact', label: 'Screenshot Redactor', title: 'Screenshot Redactor', icon: EyeOff, description: 'Cover, pixelate or blur private details in a screenshot, then copy it back.', keywords: 'redact censor blur pixelate mosaic hide cover black bar screenshot image privacy anonymize sensitive', added: '2026-12-22' },
             { path: '/pdf', label: 'PDF Tools', title: 'PDF Tools', icon: FileStack, description: 'Merge PDFs, rotate pages and extract page ranges.', keywords: 'merge split rotate extract pdf' },
             { path: '/svg', label: 'SVG Optimizer', title: 'SVG Optimizer', icon: Shapes, description: 'Shrink SVG files without breaking them.', keywords: 'svg compress minify optimize' },
             { path: '/favicon', label: 'Favicon Generator', title: 'Favicon Generator', icon: Layers, description: 'Every favicon size, an ICO and a manifest from one image.', keywords: 'icon ico manifest apple touch' },

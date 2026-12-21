@@ -270,7 +270,7 @@ export default function ColorConverter() {
             <section className="card" aria-label="Formats" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-sm)', flexWrap: 'wrap' }}>
                     <h2 className="section-title">Formats</h2>
-                    <PipelineSend dataToSend={hex} label="Send HEX to pipeline" />
+                    <PipelineSend dataToSend={hex} label="Send HEX to…" />
                 </div>
                 {formats.map(f => (
                     <div

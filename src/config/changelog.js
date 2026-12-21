@@ -8,11 +8,14 @@
 export const CHANGELOG = [
     {
         date: '2026-12-22',
-        title: 'SQL, SSH keys, GraphQL and a cleaner look',
+        title: 'A screenshot redactor, SQL, SSH keys and a cleaner look',
         items: [
+            { tool: '/redact', text: 'Paste a screenshot, cover, pixelate or blur what’s private, and copy it back. Hidden parts are removed from the image, not just covered up.' },
             { tool: '/sql', text: 'Query CSV, JSON and SQLite files with SQL, entirely in your browser.' },
             { tool: '/ssh-keys', text: 'Fingerprints, randomart and certificates for SSH keys, known_hosts and authorized_keys, plus generating and converting keys.' },
+            { tool: '/api-tester', text: 'Import a whole API from an OpenAPI, Swagger or Postman file: its requests are saved as a group, and its variables become an environment.' },
             { tool: '/api-tester', text: 'GraphQL queries, mutations and subscriptions with a schema explorer; streamed POST responses (server-sent events and NDJSON, the way LLM APIs send them) with a joined-text view; binary WebSocket messages and custom close codes.' },
+            { text: '“Send to…” on every result: open it straight in a tool that fits, such as JSON in the SQL Playground or a link as a QR code.' },
             { text: 'Faster first load: pages no longer download the code editor (about 1 MB compressed) unless they show one, and the installed app now works offline straight after installing.' },
             { tool: '/formatters', text: 'Fast typing in the editor no longer loses characters.' },
             { text: 'A cleaner, more consistent look: clearer fields and buttons, a tidier sidebar, and the tool list first on Home.' },

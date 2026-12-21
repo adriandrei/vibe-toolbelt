@@ -5,6 +5,7 @@ import CopyButton from '../components/ui/CopyButton'
 import SegmentedControl from '../components/ui/SegmentedControl'
 import StatusBanner from '../components/ui/StatusBanner'
 import { PipelineRead, PipelineSend } from '../components/PipelineFeature'
+import { useSmartInput } from '../hooks/useSmartInput'
 
 // application/x-www-form-urlencoded, as URLSearchParams serialises it:
 // only A–Z a–z 0–9 * - . _ stay as they are, and spaces become +
@@ -75,6 +76,7 @@ export default function UrlEncode() {
     const [input, setInput] = useState('')
     const [direction, setDirection] = useState('encode')
     const [variant, setVariant] = useState('component')
+    useSmartInput({ input: setInput })
 
     const { output, error } = useMemo(() => convert(input, direction, variant), [input, direction, variant])
     const canSwap = output !== '' && !error

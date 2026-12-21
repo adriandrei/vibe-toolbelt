@@ -14,6 +14,7 @@ import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { useRegisterAIContext } from '../hooks/useRegisterAIContext'
 import { useSharedState } from '../hooks/useSharedState'
 import { createDiffPatch, useLineDiff } from '../hooks/useLineDiff'
+import { useSmartInput } from '../hooks/useSmartInput'
 import { downloadText } from '../utils/download'
 import { KEEPS_NUMBER_TEXT, prepareJsonSide } from '../utils/jsonCompare'
 import { field, ignoredFieldsMessage, readSharedFields } from '../utils/shareFields'
@@ -120,6 +121,8 @@ export default function Diff() {
     const [stripTrailingCr, setStripTrailingCr] = useState(true)
     const [ignoreNewlineAtEof, setIgnoreNewlineAtEof] = useState(true)
     const [compareJson, setCompareJson] = useState(false)
+    // "Send to…" fills the original side, to compare with something else
+    useSmartInput({ input: setOldText })
 
     useSharedState((data) => {
         const { values, ignored } = readSharedFields(data, SHARE_FIELDS)

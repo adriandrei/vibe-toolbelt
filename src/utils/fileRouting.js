@@ -68,7 +68,7 @@ const BY_MIME = [
 ]
 
 const ROUTES = {
-    image: [['/image', 'file'], ['/exif', 'file'], ['/image-base64', 'file'], ['/color-blindness', 'file'], ['/favicon', 'file'], ['/privacy-scanner', 'file'], ['/hash', 'file']],
+    image: [['/image', 'file'], ['/redact', 'file'], ['/exif', 'file'], ['/image-base64', 'file'], ['/color-blindness', 'file'], ['/favicon', 'file'], ['/privacy-scanner', 'file'], ['/hash', 'file']],
     svg: [['/svg', 'text'], ['/image', 'file'], ['/image-base64', 'file'], ['/favicon', 'file']],
     pdf: [['/pdf', 'file'], ['/privacy-scanner', 'file'], ['/hash', 'file']],
     video: [['/video', 'file'], ['/hash', 'file']],

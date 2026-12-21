@@ -1,4 +1,5 @@
 import cronstrue from 'cronstrue'
+import { looksLikeApiDescription } from './apiDescription'
 import { parseHexText } from './hexdump'
 
 /**
@@ -419,6 +420,11 @@ export function detectFormats(raw) {
                 add({ id: 'base64', label: 'Base64 (binary data)', tool: '/base64', mode: 'decode', confidence: 0.55, detail: urlSafe ? 'url-safe' : undefined })
             }
         }
+    }
+
+    // OpenAPI, Swagger and Postman files, which the API Tester imports
+    if ((out.some(c => c.id === 'json') || !singleLine) && looksLikeApiDescription(text)) {
+        add({ id: 'api-description', label: /_postman_variable_scope|schema\.(?:get)?postman\.com/.test(text) ? 'Postman file' : 'OpenAPI description', tool: '/api-tester', confidence: 0.97 })
     }
 
     const markdownLike = looksLikeMarkdown(text)

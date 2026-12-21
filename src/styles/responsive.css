@@ -66,6 +66,10 @@
 
     .sidebar-fixed {
         transform: translateX(-100%);
+    }
+
+    /* Only while open: off-screen, its shadow would still show at the edge */
+    .sidebar-fixed:not([inert]) {
         box-shadow: 5px 0 15px rgba(0, 0, 0, 0.3);
     }
 }

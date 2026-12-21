@@ -25,6 +25,7 @@ import { PipelineRead } from '../components/PipelineFeature'
 import { usePipeline } from '../contexts/PipelineContext'
 import { useToast } from '../components/ToastProvider'
 import { usePane } from '../contexts/pane'
+import { useSmartInput } from '../hooks/useSmartInput'
 import { detectFormats } from '../utils/detect'
 import { downloadBlob, downloadDataURL, splitFilename } from '../utils/download'
 import { luminance, parseColor } from '../utils/color'
@@ -284,12 +285,13 @@ export default function Snippets() {
     })
 
     const { payload } = usePipeline()
-    const loadFromPipeline = (text) => {
+    const load = (text, source) => {
         setCode(text)
         const best = detectFormats(text)[0]
-        const guess = SOURCE_LANGUAGE[payload?.source] ?? (best?.confidence >= 0.8 ? DETECTED_LANGUAGE[best.id] : null)
+        const guess = SOURCE_LANGUAGE[source] ?? (best?.confidence >= 0.8 ? DETECTED_LANGUAGE[best.id] : null)
         if (guess) setLanguage(guess)
     }
+    useSmartInput({ input: (text) => load(text) })
 
     const wide = size === 'lg'
 
@@ -380,7 +382,7 @@ export default function Snippets() {
                 <div className="card card-compact" style={{ gridArea: 'code', minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-sm)', marginBottom: 'var(--space-xs)' }}>
                         <label className="field-label" htmlFor={codeId} style={{ marginBottom: 0 }}>Code</label>
-                        <PipelineRead onRead={loadFromPipeline} />
+                        <PipelineRead onRead={(text) => load(text, payload?.source)} />
                     </div>
                     <textarea
                         id={codeId}

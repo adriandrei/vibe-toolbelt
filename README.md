@@ -10,12 +10,12 @@ Privacy-first developer tools that run entirely in your browser: formatters, enc
 
 - **Runs locally.** Every tool works in the browser. The app is a PWA: tools you've opened keep working offline. Fonts and the code editor are bundled; nothing loads from third-party CDNs.
 - **Command palette** (`⌘K` / `Ctrl K`). Ranked search across every tool. Paste a JWT, JSON, a timestamp, a cURL command, a colour, an IP… and it offers to open the right tool with it.
-- **Smart Paste.** Paste recognisable content anywhere outside a text field to jump straight to the matching tool, already decoded or formatted. It knows JWTs, JSON, HAR files, PEM certificates and keys, YAML, TOML, CSV, XML, HTML, GraphQL, SQL, hex dumps, cURL commands, URLs, timestamps, colours, IPs and more.
+- **Smart Paste.** Paste recognisable content anywhere outside a text field to jump straight to the matching tool, already decoded or formatted. It knows JWTs, JSON, HAR files, OpenAPI and Postman files, PEM certificates and keys, YAML, TOML, CSV, XML, HTML, GraphQL, SQL, hex dumps, cURL commands, URLs, timestamps, colours, IPs and more.
 - **Smart Drop.** Drop a file anywhere to pick the tool that opens it: images, PDFs, videos, HAR files, certificates, JSON/YAML/TOML/XML, CSV, Markdown, code or any binary file. The installed app also shows up in "Open with" for those files and accepts files and text shared from other apps.
 - **Shareable links.** Regex Tester, Cron Parser, Text Diff, Data Converter, JSON Schema, Contrast Checker, Time Zones and Recipes can copy a link that reopens the tool with your input. The input travels in the URL fragment, which browsers never send to a server; anyone you give the link to can read it.
 - **What's new.** Recently added tools carry a "New" badge, the What's new page lists every change, and returning visitors get a short note on Home. When an update is ready the app asks before reloading.
 - **Backup and restore.** Settings → Your data downloads everything the app stores (favourites, settings, saved recipes, API Tester collections…) as one file, restores it in another browser, or clears it all.
-- **Pipeline.** Send a tool's output to another tool without touching the clipboard (e.g. a JWT payload to the JSON formatter). The header shows what's waiting in the pipeline.
+- **Send to…** Every result can be opened straight in a tool that fits it (a JWT payload in the JSON formatter, a CSV in the SQL Playground, a link as a QR code) without touching the clipboard. Or keep it in the pipeline and load it into any tool later; the header shows what's waiting.
 - **Split view.** Pin any tool beside the current one on desktop.
 - **On-device AI assistant (optional).** A WebLLM model (Phi-3.5 Mini or Qwen 2.5 1.5B) runs on your GPU via WebGPU and can explain the data in the current tool. Model files download once from Hugging Face when you choose to load one; prompts never leave your device.
 - **Light, dark or system theme, plus accent colours.** Every page is readable in both themes and works on phones.
@@ -24,7 +24,7 @@ Privacy-first developer tools that run entirely in your browser: formatters, enc
 
 | Area | Tools |
 |---|---|
-| **Core** | Universal Inspector (detect and decode anything), Recipes (chain 45 decode/encode/compress/hash/format steps, save and share them), API Tester (HTTP and GraphQL requests with a schema explorer, auth, environments, history, cURL import/export, WebSocket clients, and server-sent event or NDJSON streams with a joined-text view for LLM APIs), Screen Recorder, Video Studio (trim, crop, speed, fades, MP4/WebM/GIF/MP3 via ffmpeg.wasm), Image Converter (PNG/JPEG/WebP/AVIF/ICO/PDF, HEIC input, crop, resize, batch ZIP) |
+| **Core** | Universal Inspector (detect and decode anything), Recipes (chain 45 decode/encode/compress/hash/format steps, save and share them), API Tester (HTTP and GraphQL requests with a schema explorer, auth, environments, history, cURL import/export, OpenAPI, Swagger and Postman import, WebSocket clients, and server-sent event or NDJSON streams with a joined-text view for LLM APIs), Screen Recorder, Video Studio (trim, crop, speed, fades, MP4/WebM/GIF/MP3 via ffmpeg.wasm), Image Converter (PNG/JPEG/WebP/AVIF/ICO/PDF, HEIC input, crop, resize, batch ZIP) |
 | **Data & formats** | Code Formatters (JSON with JMESPath, SQL dialects, XML, plus HTML, CSS/SCSS/Less, JavaScript/TypeScript, YAML, GraphQL and Markdown with Prettier), Data Converter (JSON / YAML / TOML / XML), CSV ↔ JSON, JSON to Types (TypeScript, Go, JSON Schema), JSON Schema validator (drafts 4 to 2020-12), SQL Playground (query CSV, JSON and SQLite files with SQLite compiled to WebAssembly), Markdown editor (GitHub-flavored), Hex Viewer (also reads `xxd` and `hexdump -C` output) |
 | **Encoders** | Base64 (text and URL-safe), Image to Base64, URL encode/decode, HTML entities, Number base (arbitrary size) |
 | **Security** | JWT decoder & verifier, JWT builder & signer (HMAC, RSA, RSA-PSS, ECDSA, EdDSA, key generation), Certificate & key inspector (X.509 certificates and chains, CSRs, PKCS #7, public keys, fingerprints and pins), SSH key inspector & generator (fingerprints and randomart as ssh-keygen prints them, certificates, authorized_keys, known_hosts, OpenSSH key generation and conversion), Hash generator, HMAC, Bcrypt, AES (AES-256-GCM with PBKDF2, plus an OpenSSL-compatible legacy mode), RSA key generator, TOTP, Password generator (random passwords, EFF diceware passphrases, PINs), Password strength audit |
@@ -32,7 +32,7 @@ Privacy-first developer tools that run entirely in your browser: formatters, enc
 | **Text** | Text statistics, Case converter, List sorter & deduplicator, Regex tester, Text diff |
 | **Web** | URL parser, User agent parser, cURL converter, HAR viewer & sanitizer (inspect network recordings, strip tokens and cookies before sharing), IP / CIDR calculator, Meta tag generator, HTTP status codes |
 | **Dev utilities** | Unix timestamp converter, Time zone converter (DST-aware, with a meeting planner), Cron expression parser (with upcoming runs), Chmod calculator, Keycode viewer |
-| **Images & files** | PDF tools (merge, rotate, extract pages), SVG optimizer, Favicon generator, EXIF viewer, Privacy scanner (PII in text, hidden metadata in files) |
+| **Images & files** | Screenshot redactor (cover, pixelate or blur parts of an image and copy it back), PDF tools (merge, rotate, extract pages), SVG optimizer, Favicon generator, EXIF viewer, Privacy scanner (PII in text, hidden metadata in files) |
 | **Design** | Glassmorphism, Gradient, CSS triangle, Box shadow, Color converter, Contrast checker (WCAG AA/AAA with fix suggestions), Color blindness simulator, Code screenshot |
 
 ## What leaves your device
@@ -85,4 +85,4 @@ New tools and libraries must work fully client-side and offline. Anything that s
 
 ## License
 
-MIT, see [`LICENSE`](LICENSE). Third-party packages and their licences are listed in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). Note that `@ffmpeg/core` is GPL-2.0-or-later, `heic-to` (libheif) is LGPL-3.0 and `ua-parser-js` 2.x is AGPL-3.0-or-later.
+MIT, see [`LICENSE`](LICENSE). Third-party packages and their licences are listed in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). Note that `@ffmpeg/core` is GPL-2.0-or-later and `heic-to` (libheif) is LGPL-3.0.

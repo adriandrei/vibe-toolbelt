@@ -1,5 +1,5 @@
 // Parses a cURL command line into a request description. Shared by the cURL
-// Converter (/curl) and the API Tester's "Import cURL".
+// Converter (/curl) and the API Tester's Import dialog.
 //
 //   const req = parseCurl(`curl 'https://api.example.com/items' -H 'Accept: application/json'`)
 //   req → {

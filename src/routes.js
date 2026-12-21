@@ -37,6 +37,7 @@ export const Markdown = lazy(() => import('./pages/Markdown'));
 export const Hash = lazy(() => import('./pages/Hash'));
 export const Password = lazy(() => import('./pages/Password'));
 export const ColorBlindness = lazy(() => import('./pages/ColorBlindness'));
+export const Redact = lazy(() => import('./pages/Redact'));
 export const BoxShadow = lazy(() => import('./pages/BoxShadow'));
 export const UrlParser = lazy(() => import('./pages/UrlParser'));
 export const MetaTags = lazy(() => import('./pages/MetaTags'));
@@ -170,4 +171,5 @@ export const ROUTE_MAP = {
   '/contrast': Contrast,
   '/sql': SqlPlayground,
   '/ssh-keys': SshKeys,
+  '/redact': Redact,
 };

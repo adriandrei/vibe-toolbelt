@@ -6,6 +6,7 @@ import CopyButton from '../components/ui/CopyButton'
 import { PipelineRead, PipelineSend } from '../components/PipelineFeature'
 import { useRegisterAIContext } from '../hooks/useRegisterAIContext'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
+import { useSmartInput } from '../hooks/useSmartInput'
 import { analyzeText, formatDuration, READING_WPM, SPEAKING_WPM } from '../utils/textMetrics'
 import { formatBytes } from '../utils/download'
 import { getTool } from '../config/tools'
@@ -59,6 +60,7 @@ export default function TextStats() {
     const hideCommonId = useId()
     const [text, setText] = useState('')
     const [hideCommon, setHideCommon] = useState(true)
+    useSmartInput({ input: setText })
 
     // Segmenting megabytes of text takes a moment: wait for typing to pause
     const analyzed = useDebouncedValue(text, text.length > 20000 ? 250 : 0)

@@ -1,0 +1,44 @@
+openapi: 3.0.3
+info:
+  title: Bookstore
+  version: 1.0.0
+servers:
+  - url: https://api.bookstore.test/v1
+security:
+  - bearerAuth: []
+paths:
+  /books:
+    get:
+      summary: List books
+      tags: [Books]
+      parameters:
+        - { name: genre, in: query, required: true, schema: { type: string, enum: [fiction, science] } }
+        - { name: limit, in: query, schema: { type: integer, default: 20 } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Book' } } } } }
+    post:
+      summary: Add a book
+      tags: [Books]
+      requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Book' } } } }
+      responses: { '201': { description: Created } }
+  /books/{bookId}:
+    delete:
+      summary: Remove a book
+      tags: [Books]
+      parameters: [{ name: bookId, in: path, required: true, schema: { type: integer, example: 42 } }]
+      responses: { '204': { description: Removed } }
+  /authors:
+    get:
+      summary: List authors
+      tags: [Authors]
+      responses: { '200': { description: OK } }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer }
+  schemas:
+    Book:
+      type: object
+      properties:
+        id: { type: integer, readOnly: true }
+        title: { type: string, example: Dune }
+        published: { type: string, format: date }
